@@ -1,0 +1,234 @@
+# Linux x86-64. RAX is the result, R15 points to the initial process stack.
+# Runtime routines are emitted only when there is a reference to them.
+nirdhara b = 0;
+nirdhara sevah = 0;
+nirdhara sandhayah = 0;
+nirdhara sthanani = 0;
+nirdhara avashyaka = 0;
+
+karya sandarbha(id, sthana) {
+    sevah.sandhaya(id);
+    sandhayah.sandhaya(sthana);
+    avashyaka[id] = 1;
+}
+karya seva(id) {
+    b.sandhaya(0xe8);
+    sandarbha(id, sandhi(b));
+}
+karya apatti(cc, id) {
+    b.sandhaya(0x0f, cc);
+    sandarbha(id, sandhi(b));
+}
+karya shakha(cc) {
+    b.sandhaya(0x0f, cc);
+    phala sandhi(b);
+}
+karya agratah(sthana) { bandha(b, sthana, b.dairghya); }
+karya chaturam(x) { chatur(b, b.dairghya, x); }
+
+# All strings have an 8-byte length followed by UTF-8 bytes.
+karya mala_adi(n) {
+    b.sandhaya(0x48, 0x8d, 0x05, 5, 0, 0, 0, 0xe9);
+    chaturam(n + 8);
+    chaturam(n);
+    chaturam(0);
+}
+karya vakyam_likha(s) {
+    mala_adi(s.dairghya);
+    nirdhara i = 0;
+    yavat (i < s.dairghya) {
+        b.sandhaya(s.sanketa(i));
+        i = i + 1;
+    }
+}
+karya vipatti(s) {
+    vakyam_likha(s);
+    b.sandhaya(0x48, 0x8b, 0x10, 0x48, 0x8d, 0x70, 8, 0xbf, 2, 0, 0, 0);
+    seva(1);
+    samapana(b, 1);
+}
+
+# Process-lifetime arena. Each allocation begins on an 8-byte boundary.
+# Layout relative to the returned pointer: capacity u32 at -8, width u32
+# at -4, length u64 at 0, then capacity elements at +8.
+karya kosha_seva() {
+    sthira(262144);
+    sthanani[15] = b.dairghya;
+    b.sandhaya(0xb9, 8, 0, 0, 0);                 # default width
+    sthanani[17] = b.dairghya;
+    b.sandhaya(0x48, 0x3d);
+    chaturam(262144);
+    apatti(0x87, 11);
+    b.sandhaya(0x89, 0xc2, 0x0f, 0xaf, 0xd1);     # edx = count * width
+    b.sandhaya(0x83, 0xc2, 23, 0x83, 0xe2, 0xf8); # round payload + header up
+    b.sandhaya(0x48, 0xc1, 0xe1, 32, 0x48, 9, 0xc1); # rcx = width:capacity
+    b.sandhaya(0x49, 0x8d, 4, 0x16, 0x48, 0x39, 0xd8);
+    nirdhara fits = shakha(0x86);                 # r14 + bytes <= rbx
+    # Refill with zeroed private pages plus one page for later small arrays.
+    b.sandhaya(0x51, 0x52, 0x31, 0xff, 0x8d, 0xb2);
+    chaturam(8191);
+    b.sandhaya(0x81, 0xe6);
+    chaturam(-4096);
+    b.sandhaya(0xba, 3, 0, 0, 0, 0x41, 0xba, 0x22, 0, 0, 0);
+    b.sandhaya(0x49, 0xc7, 0xc0, 0xff, 0xff, 0xff, 0xff, 0x45, 0x31, 0xc9);
+    b.sandhaya(0xb8, 9, 0, 0, 0, 0x0f, 5, 0x48, 0x85, 0xc0);
+    apatti(0x88, 11);
+    b.sandhaya(0x49, 0x89, 0xc6, 0x48, 0x8d, 0x1c, 0x30, 0x5a, 0x59);
+    agratah(fits);
+    b.sandhaya(0x49, 0x89, 0x0e, 0x49, 0x8d, 0x46, 8);
+    b.sandhaya(0x49, 1, 0xd6, 0xc3);
+}
+
+# RCX = array, RAX = index. Check the full 64-bit index before scaling.
+karya pathana_seva() {
+    b.sandhaya(0x48, 0x3b, 1);
+    apatti(0x83, 9);
+    b.sandhaya(0x80, 0x79, 0xfc, 1, 0x75, 6);
+    b.sandhaya(0x0f, 0xb6, 0x44, 1, 8, 0xc3);
+    b.sandhaya(0x80, 0x79, 0xfc, 4, 0x75, 5);
+    b.sandhaya(0x8b, 0x44, 0x81, 8, 0xc3);
+    b.sandhaya(0x48, 0x8b, 0x44, 0xc1, 8, 0xc3);
+}
+
+# RCX = array, RDX = index, RAX = value. A store at length appends.
+karya dharana_seva() {
+    sthanani[4] = b.dairghya;
+    b.sandhaya(0x48, 0x3b, 0x11);
+    apatti(0x87, 9);
+    nirdhara purvam = shakha(0x82);
+    sthanani[3] = b.dairghya;
+    b.sandhaya(0x48, 0x8b, 0x11);
+    b.sandhaya(0x3b, 0x51, 0xf8);                 # edx vs capacity u32
+    apatti(0x83, 11);
+    b.sandhaya(0x48, 0xff, 0x01);
+    agratah(purvam);
+    b.sandhaya(0x80, 0x79, 0xfc, 1, 0x75, 8);
+    b.sandhaya(0x88, 0x44, 0x11, 8, 0x48, 0x89, 0xc8, 0xc3);
+    b.sandhaya(0x80, 0x79, 0xfc, 4, 0x75, 8);
+    b.sandhaya(0x89, 0x44, 0x91, 8, 0x48, 0x89, 0xc8, 0xc3);
+    b.sandhaya(0x48, 0x89, 0x44, 0xd1, 8, 0x48, 0x89, 0xc8, 0xc3);
+}
+
+# argv = [compiler, input, -o, output]. Open the output only after parsing.
+karya aadesha_seva() {
+    b.sandhaya(0x49, 0x83, 0x3f, 4);
+    apatti(0x85, 13);
+    b.sandhaya(0x49, 0x8b, 0x7f, 24, 0x66, 0x81, 0x3f, 0x2d, 0x6f);
+    apatti(0x85, 13);
+    b.sandhaya(0x80, 0x7f, 2, 0);
+    apatti(0x85, 13);
+    b.sandhaya(0xc3);
+}
+karya pravesha_seva() {
+    seva(19);
+    sthira(131073);
+    b.sandhaya(0xb9, 1, 0, 0, 0);
+    seva(17);
+    b.sandhaya(0x49, 0x89, 0xc4, 0x49, 0x8b, 0x7f, 16, 0x31, 0xf6);
+    b.sandhaya(0xb8, 2, 0, 0, 0, 0x0f, 5, 0x48, 0x85, 0xc0);
+    apatti(0x88, 10);
+    b.sandhaya(0x48, 0x89, 0xc7, 0x49, 0x8d, 0x74, 0x24, 8, 0xba);
+    chaturam(131073);
+    nirdhara punar = b.dairghya;
+    b.sandhaya(0x31, 0xc0, 0x0f, 5, 0x48, 0x83, 0xf8, 0xfc);
+    bandha(b, shakha(0x84), punar);
+    b.sandhaya(0x48, 0x85, 0xc0);
+    apatti(0x88, 10);
+    nirdhara anta = shakha(0x84);
+    b.sandhaya(0x48, 0x01, 0xc6, 0x49, 0x01, 0x04, 0x24, 0x48, 0x29, 0xc2);
+    bandha(b, shakha(0x85), punar);
+    apatti(0x84, 11);
+    agratah(anta);
+    b.sandhaya(0xb8, 3, 0, 0, 0, 0x0f, 5, 0x4c, 0x89, 0xe0, 0xc3);
+}
+karya lekha_seva() {
+    seva(19);
+    # The compiler already has contiguous bytes. Only legacy word arrays
+    # require conversion to one low byte per element.
+    b.sandhaya(0x49, 0x89, 0xc4, 0x4c, 0x8d, 0x68, 8);
+    b.sandhaya(0x80, 0x78, 0xfc, 1);
+    nirdhara direct = shakha(0x84);
+    b.sandhaya(0x48, 0x8b, 0, 0xb9, 1, 0, 0, 0);
+    seva(17);
+    b.sandhaya(0x4c, 0x8d, 0x68, 8, 0x31, 0xd2);
+    nirdhara punar = b.dairghya;
+    b.sandhaya(0x49, 0x3b, 0x14, 0x24);
+    nirdhara anta = shakha(0x83);
+    b.sandhaya(0x48, 0x89, 0xd0, 0x4c, 0x89, 0xe1);
+    seva(16);
+    b.sandhaya(0x41, 0x88, 0x44, 0x15, 0);
+    b.sandhaya(0x48, 0xff, 0xc2, 0xe9);
+    bandha(b, sandhi(b), punar);
+    agratah(anta);
+    agratah(direct);
+    # O_WRONLY | O_CREAT | O_EXCL, 0755. Never truncate an existing file.
+    b.sandhaya(0x49, 0x8b, 0x7f, 32, 0xbe, 0xc1, 0, 0, 0, 0xba, 0xed, 1, 0, 0);
+    b.sandhaya(0xb8, 2, 0, 0, 0, 0x0f, 5, 0x48, 0x85, 0xc0);
+    apatti(0x88, 14);
+    b.sandhaya(0x48, 0x89, 0xc7, 0x4c, 0x89, 0xee, 0x49, 0x8b, 0x14, 0x24);
+    b.sandhaya(0x48, 0x85, 0xd2);
+    nirdhara empty = shakha(0x84);
+    seva(1);
+    agratah(empty);
+    b.sandhaya(0xb8, 3, 0, 0, 0, 0x0f, 5, 0x48, 0x85, 0xc0);
+    apatti(0x88, 10);
+    b.sandhaya(0xc3);
+}
+karya laghu_seva() {
+    # RAX is the destination. Return address points at JMP rel8, data follows.
+    b.sandhaya(0x48, 0x89, 0xc1, 0x48, 0x8b, 0x34, 0x24);
+    b.sandhaya(0x0f, 0xb6, 0x7e, 1, 0x48, 0x83, 0xc6, 2);
+    b.sandhaya(0x80, 0x79, 0xfc, 1);
+    nirdhara wide = shakha(0x85);
+    # Check capacity once and copy the whole byte run with REP MOVSB.
+    b.sandhaya(0x48, 0x8b, 0x11, 0x48, 0x8d, 0x04, 0x3a, 0x3b, 0x41, 0xf8);
+    apatti(0x87, 11);
+    b.sandhaya(0x48, 0x89, 0x01, 0x48, 0x89, 0xc8, 0x89, 0xf9);
+    b.sandhaya(0x48, 0x8d, 0x7c, 0x10, 8, 0xf3, 0xa4, 0xc3);
+    agratah(wide);
+    # Wider arrays use the ordinary zero-extending store for each value.
+    nirdhara again = b.dairghya;
+    b.sandhaya(0x0f, 0xb6, 0x06, 0x48, 0xff, 0xc6);
+    seva(3);
+    b.sandhaya(0xff, 0xcf);
+    bandha(b, shakha(0x85), again);
+    b.sandhaya(0xc3);
+}
+karya sevayojana() {
+    yadi (avashyaka[0]) {
+        sthanani[0] = b.dairghya;
+        sandarbha(1, darshana(b));
+    }
+    yadi (avashyaka[18]) { sthanani[18] = b.dairghya; laghu_seva(); }
+    yadi (avashyaka[3] || avashyaka[4]) { dharana_seva(); }
+    yadi (avashyaka[5]) { sthanani[5] = b.dairghya; pravesha_seva(); }
+    yadi (avashyaka[6]) { sthanani[6] = b.dairghya; lekha_seva(); }
+    yadi (avashyaka[19]) { sthanani[19] = b.dairghya; aadesha_seva(); }
+    yadi (avashyaka[16]) { sthanani[16] = b.dairghya; pathana_seva(); }
+    yadi (avashyaka[2] || avashyaka[15] || avashyaka[17]) { sthanani[2] = b.dairghya; kosha_seva(); }
+    yadi (avashyaka[7]) {
+        sthanani[7] = b.dairghya;
+        # Print the diagnostic and its line number on stderr.
+        b.sandhaya(0x51, 0x48, 0x8b, 0x10, 0x48, 0x8d, 0x70, 8, 0xbf, 2, 0, 0, 0);
+        seva(1);
+        b.sandhaya(0x58);
+        seva(12);
+        samapana(b, 1);
+    }
+    yadi (avashyaka[12]) {
+        sthanani[12] = b.dairghya;
+        sandarbha(1, darshana_fd(b, 2));
+    }
+    yadi (avashyaka[8]) { sthanani[8] = b.dairghya; vipatti("runtime error: division by zero\n"); }
+    yadi (avashyaka[9]) { sthanani[9] = b.dairghya; vipatti("index out of bounds\n"); }
+    yadi (avashyaka[10]) { sthanani[10] = b.dairghya; vipatti("file I/O failed\n"); }
+    yadi (avashyaka[11]) { sthanani[11] = b.dairghya; vipatti("native capacity exceeded\n"); }
+    yadi (avashyaka[13]) { sthanani[13] = b.dairghya; vipatti("usage: praini input.prain -o new-output\n"); }
+    yadi (avashyaka[14]) { sthanani[14] = b.dairghya; vipatti("cannot create output, choose a new file\n"); }
+    yadi (avashyaka[1]) { sthanani[1] = b.dairghya; nirgama(b); }
+    nirdhara i = 0;
+    yavat (i < sevah.dairghya) {
+        bandha(b, sandhayah[i], sthanani[sevah[i]]);
+        i = i + 1;
+    }
+}

@@ -1,0 +1,6 @@
+# Restricted entry for the Pico 2 kit's assembly comparison.
+padani();
+yadi (!shabda("yantra") && !shabda("यन्त्र")) { dosha("expected yantra at line "); }
+pada = pada + 1;
+yadi (!pico_target()) { dosha("expected pico2 at line "); }
+phalalekha(pico_lekha());

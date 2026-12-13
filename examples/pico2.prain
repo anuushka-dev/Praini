@@ -1,0 +1,10 @@
+# Raspberry Pi Pico 2 (non-W). GP2 drives GP3 through 1 kOhm.
+# The onboard LED mirrors GP2. The test reads GP3 at each hold's end.
+yantra pico2;
+nirgama karma 2;
+avartaya karma 3 {
+    uccha karma 2;
+    pratiksha karma 250 ms;
+    nicha karma 2;
+    pratiksha karma 250 ms;
+}

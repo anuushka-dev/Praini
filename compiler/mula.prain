@@ -1,0 +1,205 @@
+# Praini mula
+# Anka, varna, pada, mula-sankalana
+
+nirdhara anka_mala = [
+    "0123456789", "०१२३४५६७८९", "০১২৩৪৫৬৭৮৯", "੦੧੨੩੪੫੬੭੮੯",
+    "૦૧૨૩૪૫૬૭૮૯", "୦୧୨୩୪୫୬୭୮୯", "௦௧௨௩௪௫௬௭௮௯", "౦౧౨౩౪౫౬౭౮౯",
+    "೦೧೨೩೪೫೬೭೮೯", "൦൧൨൩൪൫൬൭൮൯"
+];
+
+karya anka(varna) {
+    yadi (varna >= 48 && varna <= 57) { phala varna - 48; }
+    # U+0966, U+09E6, ... U+0D66
+    yadi (varna >= 2406 && varna <= 3439) {
+        nirdhara antara = (varna - 2406) % 128;
+        yadi (antara <= 9) { phala antara; }
+    }
+    phala -1;
+}
+
+karya virati(varna) {
+    phala varna == 32 || (varna >= 9 && varna <= 13) ||
+        varna == 133 || varna == 160 || varna == 5760 ||
+        (varna >= 8192 && varna <= 8202) || varna == 8232 || varna == 8233 ||
+        varna == 8239 || varna == 8287 || varna == 12288;
+}
+
+nirdhara akshara_niyama = navam niyama("^[\\p{Alphabetic}]$", "u");
+nirdhara anga_niyama = navam niyama("^[\\p{Alphabetic}\\p{Mark}\\p{Number}]$", "u");
+nirdhara varga_kosha = [];
+
+# U+0900 ... U+0DFF
+karya varga(varna) {
+    nirdhara krama = varna - 2304;
+    nirdhara jati = varga_kosha[krama];
+    yadi (jati) { phala jati; }
+    nirdhara rupa = mala.varnat(varna);
+    yadi (akshara_niyama.pariksha(rupa)) { jati = 3; }
+    anyatha yadi (anga_niyama.pariksha(rupa)) { jati = 2; }
+    anyatha { jati = 1; }
+    varga_kosha[krama] = jati;
+    phala jati;
+}
+
+karya akshara(varna) {
+    yadi (varna < 128) {
+        phala (varna >= 97 && varna <= 122) || (varna >= 65 && varna <= 90) || varna == 95;
+    }
+    yadi (varna >= 2304 && varna < 3584) { phala varga(varna) == 3; }
+    phala varna >= 128 && akshara_niyama.pariksha(mala.varnat(varna));
+}
+
+karya padanga(varna) {
+    yadi (varna < 128) { phala akshara(varna) || (varna >= 48 && varna <= 57); }
+    yadi (varna >= 2304 && varna < 3584) { phala varga(varna) >= 2; }
+    yadi (varna == 8204 || varna == 8205) { phala satya; }
+    phala varna >= 128 && anga_niyama.pariksha(mala.varnat(varna));
+}
+
+karya dosha(sthiti, sandesha) {
+    kshipa navam truti(sthiti.pankti + ":" + sthiti.stambha + ": " + sandesha);
+}
+
+karya arambha(patha) {
+    nirdhara adi = 0;
+    yadi (patha[0] == "\uFEFF") { adi = 1; }
+    phala {patha: patha, adi: adi, anta: adi, pankti: 1, moola: adi,
+        stambha: 1, yugma: 0, pada: "", jati: "", sarala: satya};
+}
+
+# Pada ekam eva pathati. Stambhah Unicode-varneshu ganyate.
+karya agrima(sthiti, mula) {
+    nirdhara patha = sthiti.patha;
+    nirdhara sima = patha.dairghya;
+    nirdhara i = sthiti.anta;
+    yavat (i < sima) {
+        nirdhara v = patha.sanketa(i);
+        yadi (v == 35) {
+            yavat (i < sima && patha[i] != "\n" && patha[i] != "\r" &&
+                patha[i] != "\u2028" && patha[i] != "\u2029") { i = i + 1; }
+            agre;
+        }
+        yadi (!virati(v)) { virama; }
+        i = i + 1;
+        yadi (v == 10 || v == 13 || v == 8232 || v == 8233) {
+            yadi (v == 13 && patha[i] == "\n") { i = i + 1; }
+            sthiti.pankti = sthiti.pankti + 1;
+            sthiti.moola = i;
+            sthiti.yugma = 0;
+        }
+    }
+    sthiti.adi = i;
+    sthiti.stambha = i - sthiti.moola - sthiti.yugma + 1;
+    yadi (i == sima) {
+        sthiti.pada = "";
+        sthiti.jati = "anta";
+        sthiti.anta = i;
+        phala;
+    }
+
+    nirdhara varna = patha.sanketa(i);
+    nirdhara jati = "chihna";
+    yadi (akshara(varna)) {
+        jati = "shabda";
+        sthiti.sarala = varna < 128;
+        yadi (varna > 65535) { i = i + 1; sthiti.yugma = sthiti.yugma + 1; }
+        i = i + 1;
+        yavat (i < sima) {
+            nirdhara v = patha.sanketa(i);
+            yadi (!padanga(v)) { virama; }
+            yadi (v >= 128) { sthiti.sarala = asatya; }
+            yadi (v > 65535) { i = i + 1; sthiti.yugma = sthiti.yugma + 1; }
+            i = i + 1;
+        }
+    } anyatha yadi (mula && varna == 48 && patha[i + 1] == "x") {
+        jati = "shodasha";
+        i = i + 2;
+        yavat (i < sima && "0123456789abcdefABCDEF".anvesha(patha[i]) >= 0) { i = i + 1; }
+        yadi (i == sthiti.adi + 2) { dosha(sthiti, "expected hexadecimal digits"); }
+    } anyatha yadi (anka(varna) >= 0 || (varna == 45 && anka(patha.sanketa(i + 1)) >= 0)) {
+        jati = "sankhya";
+        i = i + 1;
+        yavat (i < sima && anka(patha.sanketa(i)) >= 0) { i = i + 1; }
+    } anyatha yadi (mula && varna == 34) {
+        jati = "mala";
+        i = i + 1;
+        yavat (i < sima && patha[i] != "\"" && patha[i] != "\n" && patha[i] != "\r") {
+            yadi (patha[i] == "\\") { i = i + 1; }
+            yadi (patha.sanketa(i) > 65535) { i = i + 1; sthiti.yugma = sthiti.yugma + 1; }
+            i = i + 1;
+        }
+        yadi (patha[i] != "\"") { dosha(sthiti, "unterminated string"); }
+        i = i + 1;
+    } anyatha {
+        yadi (varna > 65535) { i = i + 1; sthiti.yugma = sthiti.yugma + 1; }
+        i = i + 1;
+        yadi (mula) {
+            nirdhara dvaya = patha.khanda(i - 1, i + 1);
+            yadi (dvaya == "==" || dvaya == "!=" || dvaya == "<=" || dvaya == ">=" ||
+                dvaya == "&&" || dvaya == "||") { i = i + 1; }
+        }
+    }
+    sthiti.anta = i;
+    sthiti.jati = jati;
+    sthiti.pada = patha.khanda(sthiti.adi, i);
+}
+
+karya purna(sthiti) {
+    nirdhara pada = sthiti.pada;
+    nirdhara rina = pada[0] == "-";
+    nirdhara i = 0;
+    nirdhara sima = "9223372036854775807";
+    yadi (rina) { i = 1; sima = "9223372036854775808"; }
+    yavat (i < pada.dairghya && anka(pada.sanketa(i)) == 0) { i = i + 1; }
+    yadi (i == pada.dairghya) { phala "0"; }
+    yadi (pada.dairghya - i > 19) { dosha(sthiti, "integer is outside the signed 64-bit range"); }
+    nirdhara ankah = "";
+    yavat (i < pada.dairghya) {
+        ankah = ankah + anka(pada.sanketa(i));
+        i = i + 1;
+    }
+    yadi (ankah.dairghya == 19 && ankah > sima) { dosha(sthiti, "integer is outside the signed 64-bit range"); }
+    yadi (rina) { phala "-" + ankah; }
+    phala ankah;
+}
+
+# Mula-bhashayah shabdah
+nirdhara mula_shabdah = navam kosha([
+    ["karya", "function"], ["nirdhara", "let"], ["yadi", "if"], ["anyatha", "else"],
+    ["yavat", "while"], ["phala", "return"], ["virama", "break"], ["agre", "continue"],
+    ["satya", "true"], ["asatya", "false"], ["shunya", "null"],
+    ["navam", "new"], ["kshipa", "throw"], ["truti", "Error"], ["kosha", "Map"],
+    ["niyama", "RegExp"], ["pariksha", "test"], ["mala", "String"],
+    ["mahanka", "BigInt"], ["laghuka", "Number"],
+    ["sanketa", "codePointAt"], ["varnat", "fromCodePoint"], ["samana", "normalize"],
+    ["dairghya", "length"], ["khanda", "slice"], ["yojana", "join"], ["punah", "repeat"],
+    ["sandhaya", "push"], ["apanaya", "pop"], ["labha", "get"], ["dhara", "set"],
+    ["asti", "has"], ["anvesha", "indexOf"], ["mula_sankalana", "p_compile_core"],
+    ["sankalana", "p_compile"]
+]);
+
+karya mula_sankalana(patha) {
+    nirdhara sthiti = arambha(patha);
+    nirdhara lekhah = [];
+    agrima(sthiti, satya);
+    yavat (sthiti.jati != "anta") {
+        nirdhara pada = sthiti.pada;
+        yadi (sthiti.jati == "shabda") {
+            nirdhara artha = mula_shabdah.labha(pada);
+            yadi (artha) { pada = artha; }
+            anyatha { pada = "p_" + pada; }
+        } anyatha yadi (sthiti.jati == "sankhya") {
+            pada = purna(sthiti);
+        } anyatha yadi (sthiti.jati == "chihna") {
+            yadi (pada == "==" || pada == "!=") { pada = pada + "="; }
+            anyatha yadi (pada != "&&" && pada != "||" && pada != "<=" && pada != ">=" &&
+                "()[]{}.,:;+-*/%<>=!".anvesha(pada) < 0) {
+                dosha(sthiti, "unexpected core symbol '" + pada + "'");
+            }
+        }
+        lekhah.sandhaya(pada);
+        yadi (pada == ";" || pada == "{" || pada == "}") { lekhah.sandhaya("\n"); }
+        agrima(sthiti, satya);
+    }
+    phala "\"use strict\";\n" + lekhah.yojana(" ") + "\n";
+}

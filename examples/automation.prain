@@ -1,0 +1,13 @@
+# Alternate two simulated outputs twice. Leave both low.
+yantra rv32i;
+nirgama karma 2;
+nirgama karma 3;
+
+avartaya karma 2 {
+    uccha karma 2;
+    pratiksha karma 10;
+    nicha karma 2;
+    uccha karma 3;
+    pratiksha karma 10;
+    nicha karma 3;
+}

@@ -1,0 +1,118 @@
+# Praini
+# Nama, anka, karmadi-karakani, kriyah
+
+nirdhara lipyah = [
+    ["Roman", 0,
+        "karma", "karana", "adhikarana", "sthapaya", "darshaya", "avartaya",
+        "yojaya", "vyavakalaya", "gunaya", "vibhaja"],
+    ["IAST", 0,
+        "karma", "karaṇa", "adhikaraṇa", "sthāpaya", "darśaya", "āvartaya",
+        "yojaya", "vyavakalaya", "guṇaya", "vibhaja"],
+    ["Devanagari", 1,
+        "कर्म", "करण", "अधिकरण", "स्थापय", "दर्शय", "आवर्तय",
+        "योजय", "व्यवकलय", "गुणय", "विभज"],
+    ["Bengali", 2,
+        "কর্ম", "করণ", "অধিকরণ", "স্থাপয়", "দর্শয়", "আবর্তয়",
+        "যোজয়", "ব্যবকলয়", "গুণয়", "বিভজ"],
+    ["Gurmukhi", 3,
+        "ਕਰ੍ਮ", "ਕਰਣ", "ਅਧਿਕਰਣ", "ਸ੍ਥਾਪਯ", "ਦਰ੍ਸ਼ਯ", "ਆਵਰ੍ਤਯ",
+        "ਯੋਜਯ", "ਵ੍ਯਵਕਲਯ", "ਗੁਣਯ", "ਵਿਭਜ"],
+    ["Gujarati", 4,
+        "કર્મ", "કરણ", "અધિકરણ", "સ્થાપય", "દર્શય", "આવર્તય",
+        "યોજય", "વ્યવકલય", "ગુણય", "વિભજ"],
+    ["Odia", 5,
+        "କର୍ମ", "କରଣ", "ଅଧିକରଣ", "ସ୍ଥାପୟ", "ଦର୍ଶୟ", "ଆବର୍ତୟ",
+        "ଯୋଜୟ", "ବ୍ୟବକଳୟ", "ଗୁଣୟ", "ବିଭଜ"],
+    ["Tamil", 6,
+        "கர்ம", "கரண", "அதிகரண", "ஸ்தாபய", "தர்ஶய", "ஆவர்தய",
+        "யோஜய", "வ்யவகலய", "குணய", "விபஜ"],
+    ["Telugu", 7,
+        "కర్మ", "కరణ", "అధికరణ", "స్థాపయ", "దర్శయ", "ఆవర్తయ",
+        "యోజయ", "వ్యవకలయ", "గుణయ", "విభజ"],
+    ["Kannada", 8,
+        "ಕರ್ಮ", "ಕರಣ", "ಅಧಿಕರಣ", "ಸ್ಥಾಪಯ", "ದರ್ಶಯ", "ಆವರ್ತಯ",
+        "ಯೋಜಯ", "ವ್ಯವಕಲಯ", "ಗುಣಯ", "ವಿಭಜ"],
+    ["Malayalam", 9,
+        "കർമ", "കരണ", "അധികരണ", "സ്ഥാപയ", "ദർശയ", "ആവർത്തയ",
+        "യോജയ", "വ്യവകലയ", "ഗുണയ", "വിഭജ"]
+];
+
+karya shabdakosha() {
+    nirdhara shabdah = navam kosha();
+    nirdhara i = 0;
+    yavat (i < lipyah.dairghya) {
+        nirdhara lipi = lipyah[i];
+        nirdhara j = 2;
+        yavat (j < lipi.dairghya) {
+            shabdah.dhara(lipi[j].samana(), j);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    shabdah.dhara("കർമ്മ", 2);
+    shabdah.dhara("കര്മ", 2);
+    shabdah.dhara("കര്മ്മ", 2);
+    shabdah.dhara("ദര്ശയ", 6);
+    shabdah.dhara("ആവര്തയ", 7);
+    shabdah.dhara("ਆਵਰਤਯ", 7);
+    shabdah.dhara("ਕਰਮ", 2);
+    shabdah.dhara("ਦਰਸ਼ਯ".samana(), 6);
+    shabdah.dhara("দর্শয", 6);
+    shabdah.dhara("স্থাপয", 5);
+    shabdah.dhara("আবর্তয", 7);
+    shabdah.dhara("যোজয", 8);
+    shabdah.dhara("ব্যবকলয", 9);
+    shabdah.dhara("গুণয", 10);
+    shabdah.dhara("ବ୍ୟବକଲୟ", 9);
+    phala shabdah;
+}
+
+nirdhara shabdah = shabdakosha();
+
+# Lipyantare namani tippanyah cha rakshyante.
+karya lipyantara(patha, krama) {
+    nirdhara lipi = lipyah[krama];
+    yadi (!lipi) { kshipa navam truti("Unknown script"); }
+    nirdhara ankah = anka_mala[lipi[1]];
+    nirdhara sthiti = arambha(patha);
+    nirdhara lekhah = [];
+    nirdhara gata = 0;
+    agrima(sthiti, asatya);
+    yavat (sthiti.jati != "anta") {
+        nirdhara pada = sthiti.pada;
+        yadi (sthiti.jati == "shabda") {
+            nirdhara artha = shabdah.labha(pada.samana());
+            yadi (artha) { pada = lipi[artha]; }
+        } anyatha yadi (sthiti.jati == "sankhya") {
+            pada = "";
+            nirdhara i = sthiti.adi;
+            yavat (i < sthiti.anta) {
+                yadi (patha[i] == "-") { pada = pada + "-"; }
+                anyatha { pada = pada + ankah[anka(patha.sanketa(i))]; }
+                i = i + 1;
+            }
+        } anyatha yadi (pada == ";" || pada == "।") {
+            pada = ";";
+            yadi (lipi[1] == 1) { pada = "।"; }
+        }
+        lekhah.sandhaya(patha.khanda(gata, sthiti.adi), pada);
+        gata = sthiti.anta;
+        agrima(sthiti, asatya);
+    }
+    lekhah.sandhaya(patha.khanda(gata));
+    phala lekhah.yojana("");
+}
+
+karya pathana(sthiti) {
+    agrima(sthiti, asatya);
+    yadi (sthiti.jati == "shabda") {
+        nirdhara pada = sthiti.pada;
+        yadi (!sthiti.sarala) { pada = pada.samana(); }
+        nirdhara artha = shabdah.labha(pada);
+        sthiti.pada = pada;
+        yadi (artha) {
+            sthiti.jati = "sanjna";
+            sthiti.pada = lipyah[0][artha];
+        }
+    }
+}

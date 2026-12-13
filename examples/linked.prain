@@ -1,0 +1,15 @@
+# FE310-G002 simulation. Place code at 0x80000100 and reserve two words.
+yantra rv32i elf;
+arambha 0x80000100;
+suchaka samples adhikarana 0x80000800 karana 2;
+suchaka cursor;
+suchaka pins adhikarana 0x1001200c;
+
+# Divide the ring oscillator by six, preserving the trim.
+ghati hfrosc karana 6;
+nirgama karma 5;
+uccha karma 5;
+sthapaya karma &samples[1] adhikarana cursor;
+sthapaya karma pins adhikarana *cursor;
+sthapaya karma *cursor adhikarana samples[0];
+nicha karma 5;

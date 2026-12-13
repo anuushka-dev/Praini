@@ -1,0 +1,9 @@
+# FE310-G002 GPIO simulation. Pulse pin 5 three times.
+yantra rv32i;
+nirgama karma 5;
+avartaya karma 3 {
+    uccha karma 5;
+    pratiksha karma 10;
+    nicha karma 5;
+    pratiksha karma 10;
+}

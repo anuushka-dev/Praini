@@ -1,0 +1,8 @@
+/* Preserve the exact RV32I function emitted by the Praini compiler. */
+.section .text.praini_pulse,"ax",@progbits
+.balign 4
+.global praini_pulse
+.type praini_pulse,@function
+praini_pulse:
+    .incbin "@PULSE_FILE@"
+.size praini_pulse, .-praini_pulse

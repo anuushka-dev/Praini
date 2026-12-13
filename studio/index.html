@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prain Studio</title>
+  <style>/* STUDIO_STYLES */</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame toolbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true" lang="sa">प</span>
+        <h1>Prain <span>Studio</span></h1>
+      </div>
+      <label class="examples">Example
+        <span class="select-wrap">
+          <select id="examples">
+            <option value="calculator">Calculator</option>
+            <option value="sum">Sum 1–100</option>
+            <option value="roles">Named roles</option>
+          </select>
+        </span>
+      </label>
+      <div class="tools">
+        <button id="help" type="button" aria-haspopup="dialog" aria-label="Quick guide">
+          <span aria-hidden="true">?</span><span>Quick guide</span>
+        </button>
+        <button id="run" class="run" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">
+          <span id="run-label">Run preview</span><kbd id="shortcut">Ctrl ↵</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame workbench">
+    <section class="panel source-panel" aria-labelledby="source-title">
+      <div class="panel-bar">
+        <h2 id="source-title"><span class="code-icon" aria-hidden="true">&lt;/&gt;</span>main.prain</h2>
+        <label class="scripts">Script
+          <span class="select-wrap">
+            <select id="script" title="Convert the commands and digits in this program">
+              <option value="" disabled>Convert to…</option>
+            </select>
+          </span>
+        </label>
+      </div>
+      <div class="editor">
+        <div class="gutter" aria-hidden="true"><pre id="numbers"></pre></div>
+        <div class="input-area">
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="source" aria-labelledby="source-title" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <div class="editor-footer">
+        <span id="cursor-position"></span>
+        <span id="line-count"></span>
+      </div>
+    </section>
+
+    <section class="panel output-panel" aria-labelledby="output-title">
+      <div class="panel-bar">
+        <h2 id="output-title"><span class="terminal-icon" aria-hidden="true">&gt;_</span>Output</h2>
+        <span id="status" data-state="ready" role="status">Ready</span>
+      </div>
+      <div class="console" id="output-panel" tabindex="0">
+        <pre id="output"></pre>
+        <pre id="diagnostic" hidden></pre>
+      </div>
+    </section>
+
+    <section class="panel results" aria-label="Compiler">
+      <div class="tabs" role="tablist" aria-label="Compiler views">
+        <button id="binary-tab" type="button" role="tab" aria-selected="true" aria-controls="binary-panel">Machine code</button>
+        <button id="rust-tab" type="button" role="tab" aria-selected="false" aria-controls="rust-panel" tabindex="-1">Generated Rust</button>
+        <button id="compiler-tab" type="button" role="tab" aria-selected="false" aria-controls="compiler-panel" tabindex="-1">Compiler source</button>
+      </div>
+      <div id="binary-panel" class="binary-panel" role="tabpanel" aria-labelledby="binary-tab">
+        <div class="binary-bar">
+          <span class="platform"><span class="cpu-icon" aria-hidden="true"></span>x86-64 · Linux / WSL</span>
+          <div class="formats" role="group" aria-label="Byte display">
+            <button id="bits" type="button" aria-pressed="true">Binary</button>
+            <button id="hex" type="button" aria-pressed="false">Hex</button>
+          </div>
+        </div>
+        <div id="binary-scroll" class="code-scroll" tabindex="0" aria-label="Executable bytes starting at the entry point">
+          <div id="byte-table">
+            <div class="byte-head"><span>Address</span><span id="byte-heading">Binary bytes</span></div>
+            <div id="binary-code"></div>
+          </div>
+          <p id="binary-error" hidden></p>
+        </div>
+        <div class="binary-footer">
+          <div>
+            <strong id="binary-info" role="status"></strong>
+            <span id="binary-detail"></span>
+          </div>
+          <a id="download" download="main.elf" hidden><span class="download-icon" aria-hidden="true"></span>Download ELF</a>
+        </div>
+      </div>
+      <div id="rust-panel" class="code-scroll text-target" role="tabpanel" aria-labelledby="rust-tab" tabindex="0" hidden>
+        <pre id="rust-code"></pre>
+      </div>
+      <div id="compiler-panel" class="code-scroll text-target" role="tabpanel" aria-labelledby="compiler-tab" tabindex="0" hidden>
+        <pre id="compiler-code"></pre>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-header">
+      <h2 id="guide-title">Quick guide</h2>
+      <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
+    </div>
+    <div class="guide-body">
+      <p>Edit the numbers in the calculator and click <strong>Run preview</strong> or press <kbd id="keys">Ctrl + Enter</kbd>. The four lines show the sum, difference, product and integer quotient.</p>
+      <h3>Write Praini</h3>
+      <code class="snippet">darshaya karma (gunaya karma 7 karana 6);</code>
+      <p>This prints 42. <strong>Script</strong> converts the keywords and digits in your editor. You can also mix scripts.</p>
+      <dl>
+        <dt>karma · कर्म</dt><dd>Value or first operand</dd>
+        <dt>karana · करण</dt><dd>Second operand</dd>
+        <dt>adhikarana · अधिकरण</dt><dd>Variable to assign</dd>
+        <dt>sthapaya · स्थापय</dt><dd>Store a value</dd>
+        <dt>darshaya · दर्शय</dt><dd>Print a value</dd>
+        <dt>avartaya · आवर्तय</dt><dd>Repeat a block</dd>
+      </dl>
+      <h3>Run the native binary</h3>
+      <p><strong>Machine code</strong> updates as you type. Praini writes x86-64 instructions directly into a Linux executable. <strong>Run preview</strong> uses JavaScript in this browser.</p>
+      <p>Choose <strong>Download ELF</strong>. Open PowerShell in the download folder and run these commands with Ubuntu WSL.</p>
+      <pre class="snippet">wsl -d Ubuntu --exec chmod +x ./main.elf
+wsl -d Ubuntu --exec ./main.elf</pre>
+    </div>
+  </dialog>
+
+  <script id="studio-compiler" type="application/json">STUDIO_COMPILER</script>
+  <script id="studio-compiler-source" type="application/json">STUDIO_CORE_SOURCE</script>
+  <script id="studio-worker" type="text/plain">/* STUDIO_WORKER */</script>
+  <script id="studio-example" type="application/json">STUDIO_EXAMPLE</script>
+  <script>/* STUDIO_APP */</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+padani();
+yadi (shabda("yantra") || shabda("यन्त्र")) {
+    pada = pada + 1;
+    yadi (shabda("rv32i") || shabda("आरवी३२आई")) {
+        phalalekha(rv32_lekha());
+    } anyatha yadi (pico_target()) {
+        phalalekha(pico_lekha());
+    } anyatha {
+        dosha("expected rv32i or pico2 after yantra at line ");
+    }
+} anyatha {
+    phalalekha(linux_lekha());
+}

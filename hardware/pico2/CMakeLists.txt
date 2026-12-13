@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.13...4.2)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(praini_pico2 C CXX ASM)
+pico_sdk_init()
+if(NOT PICO_BOARD STREQUAL "pico2" OR NOT PICO_PLATFORM STREQUAL "rp2350-riscv" OR NOT PICO_NO_FLASH)
+    message(FATAL_ERROR "Use pico2, rp2350-riscv and PICO_NO_FLASH=1")
+endif()
+if(NOT EXISTS "${PULSE_FILE}")
+    message(FATAL_ERROR "Run build.py to compile the Praini payload first")
+endif()
+file(SHA256 "${PULSE_FILE}" PULSE_DIGEST)
+configure_file(pulse.S.in pulse.S @ONLY)
+add_executable(praini_pico2 main.c "${CMAKE_CURRENT_BINARY_DIR}/pulse.S")
+target_compile_definitions(praini_pico2 PRIVATE
+    PULSE_DIGEST="${PULSE_DIGEST}"
+    PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
+    PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=0)
+target_link_libraries(praini_pico2 PRIVATE pico_stdlib pico_unique_id)
+pico_enable_stdio_usb(praini_pico2 1)
+pico_enable_stdio_uart(praini_pico2 0)
+pico_set_binary_type(praini_pico2 no_flash)
+pico_add_extra_outputs(praini_pico2)

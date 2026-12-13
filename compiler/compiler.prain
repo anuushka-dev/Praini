@@ -1,0 +1,151 @@
+# Pada, karaka, vakya
+
+karya apeksha(prathama, dvitiya) {
+    yadi (prathama == dvitiya) { phala "'" + prathama + "'"; }
+    phala "'" + prathama + "' or '" + dvitiya + "'";
+}
+
+karya chihna(sthiti, prathama, dvitiya) {
+    yadi (sthiti.pada != prathama && sthiti.pada != dvitiya) {
+        dosha(sthiti, "expected " + apeksha(prathama, dvitiya));
+    }
+    pathana(sthiti);
+}
+
+karya karaka(sthiti, prathama, dvitiya) {
+    nirdhara pada = sthiti.pada;
+    yadi (pada != prathama && pada != dvitiya) {
+        dosha(sthiti, "expected role " + apeksha(prathama, dvitiya));
+    }
+    pathana(sthiti);
+    phala pada;
+}
+
+karya nama(sthiti) {
+    nirdhara pada = sthiti.pada;
+    yadi (sthiti.jati == "sanjna") {
+        dosha(sthiti, "'" + sthiti.patha.khanda(sthiti.adi, sthiti.anta) + "' is reserved");
+    }
+    yadi (sthiti.jati != "shabda") { dosha(sthiti, "expected a variable name"); }
+    pathana(sthiti);
+    phala pada;
+}
+
+karya sthana(sthiti, nama) {
+    nirdhara i = sthiti.kakshah.dairghya - 1;
+    yavat (i >= 0) {
+        nirdhara kaksha = sthiti.kakshah[i];
+        yadi (kaksha.asti(nama)) { phala kaksha.labha(nama); }
+        i = i - 1;
+    }
+    phala -1;
+}
+
+karya vyakti(sthiti, gambhirya) {
+    yadi (sthiti.jati == "sankhya") {
+        nirdhara sankhya = purna(sthiti);
+        pathana(sthiti);
+        phala {jati: "sankhya", mulya: sankhya};
+    }
+    yadi (sthiti.jati == "shabda" || sthiti.jati == "sanjna") {
+        nirdhara sthana_anka = sthana(sthiti, sthiti.pada);
+        yadi (sthana_anka < 0) { dosha(sthiti, "unknown variable '" + sthiti.pada + "'"); }
+        pathana(sthiti);
+        phala {jati: "nama", krama: sthana_anka};
+    }
+    yadi (sthiti.pada != "(") {
+        dosha(sthiti, "expected an integer, a variable, or an arithmetic expression");
+    }
+    yadi (gambhirya >= 64) { dosha(sthiti, "expressions are nested too deeply"); }
+    pathana(sthiti);
+    nirdhara kriya = sthiti.pada;
+    yadi (kriya != "yojaya" && kriya != "vyavakalaya" && kriya != "gunaya" && kriya != "vibhaja") {
+        dosha(sthiti, "expected an arithmetic verb after '('");
+    }
+    pathana(sthiti);
+    nirdhara prathama = karaka(sthiti, "karma", "karana");
+    nirdhara vama = vyakti(sthiti, gambhirya + 1);
+    nirdhara anya = "karma";
+    yadi (prathama == "karma") { anya = "karana"; }
+    karaka(sthiti, anya, anya);
+    nirdhara dakshina = vyakti(sthiti, gambhirya + 1);
+    chihna(sthiti, ")", ")");
+    yadi (prathama == "karana") {
+        nirdhara purva = vama;
+        vama = dakshina;
+        dakshina = purva;
+    }
+    phala {jati: kriya, vama: vama, dakshina: dakshina};
+}
+
+karya sthapana(sthiti) {
+    nirdhara prathama = karaka(sthiti, "karma", "adhikarana");
+    nirdhara namam = "";
+    nirdhara mulya = [];
+    yadi (prathama == "karma") {
+        mulya = vyakti(sthiti, 0);
+        karaka(sthiti, "adhikarana", "adhikarana");
+        namam = nama(sthiti);
+    } anyatha {
+        namam = nama(sthiti);
+        karaka(sthiti, "karma", "karma");
+        mulya = vyakti(sthiti, 0);
+    }
+    chihna(sthiti, ";", "।");
+    nirdhara krama = sthana(sthiti, namam);
+    nirdhara nutana = krama < 0;
+    yadi (nutana) {
+        krama = sthiti.agami;
+        sthiti.agami = krama + 1;
+        sthiti.kakshah[sthiti.kakshah.dairghya - 1].dhara(namam, krama);
+    }
+    phala {jati: "sthapaya", krama: krama, nutana: nutana, mulya: mulya};
+}
+
+karya vakya(sthiti) {
+    nirdhara kriya = sthiti.pada;
+    yadi (kriya == "sthapaya") {
+        pathana(sthiti);
+        phala sthapana(sthiti);
+    }
+    yadi (kriya == "darshaya") {
+        pathana(sthiti);
+        karaka(sthiti, "karma", "karma");
+        nirdhara mulya = vyakti(sthiti, 0);
+        chihna(sthiti, ";", "।");
+        phala {jati: kriya, mulya: mulya};
+    }
+    yadi (kriya == "avartaya") {
+        pathana(sthiti);
+        yadi (sthiti.kakshah.dairghya > 64) { dosha(sthiti, "repeat blocks are nested too deeply"); }
+        karaka(sthiti, "karma", "karma");
+        nirdhara sankhya = vyakti(sthiti, 0);
+        chihna(sthiti, "{", "{");
+        sthiti.kakshah.sandhaya(navam kosha());
+        nirdhara antah = [];
+        yavat (sthiti.pada != "}") {
+            yadi (sthiti.jati == "anta") { dosha(sthiti, "expected '}' to close the repeat block"); }
+            antah.sandhaya(vakya(sthiti));
+        }
+        pathana(sthiti);
+        sthiti.kakshah.apanaya();
+        phala {jati: kriya, mulya: sankhya, antah: antah};
+    }
+    dosha(sthiti, "expected a statement (sthapaya, darshaya, or avartaya)");
+}
+
+karya vishleshana(patha) {
+    nirdhara sthiti = arambha(patha);
+    sthiti.kakshah = [navam kosha()];
+    sthiti.agami = 0;
+    nirdhara vakyani = [];
+    pathana(sthiti);
+    yavat (sthiti.jati != "anta") { vakyani.sandhaya(vakya(sthiti)); }
+    phala {vakyani: vakyani, sankhya: sthiti.agami};
+}
+
+karya sankalana(patha, lakshya) {
+    nirdhara krama = vishleshana(patha);
+    yadi (lakshya == "elf") { phala elf(yantrakrama(krama)); }
+    phala lekhana(krama);
+}

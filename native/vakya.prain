@@ -1,0 +1,197 @@
+# Named-role programs and functions share the variable stack and arithmetic.
+karya artha() {
+    pravesha();
+    yadi (graha(40)) {
+        nirdhara t = jati[pada];
+        yadi (t < 8 || t > 11) { dosha("expected arithmetic verb at line "); }
+        pada = pada + 1;
+        nirdhara karakam = jati[pada];
+        yadi (karakam != 2 && karakam != 3) { dosha("expected karma or karana at line "); }
+        pada = pada + 1;
+        artha();
+        b.sandhaya(0x50);
+        apeksha(5 - karakam);
+        artha();
+        apeksha(41);
+        # Addition and multiplication can consume either operand order.
+        yadi (karakam == 2 && (t == 9 || t == 11)) { b.sandhaya(0x48, 0x89, 0xc1, 0x58); }
+        anyatha { b.sandhaya(0x59); }
+        yadi (t == 8) { ganana(43); }
+        yadi (t == 9) { ganana(45); }
+        yadi (t == 10) { ganana(42); }
+        yadi (t == 11) { ganana(47); }
+    } anyatha yadi (jati[pada] == 12) {
+        sthana_lekha(sthana(pada), 0);
+        pada = pada + 1;
+    } anyatha {
+        nirdhara rina = graha(45);
+        yadi (jati[pada] != 1) { dosha("expected integer or variable at line "); }
+        sankhya(rina);
+        yadi (rina) { b.sandhaya(0x48, 0xf7, 0xd8); }
+    }
+    gambhirya = gambhirya - 1;
+}
+karya sthapaya_lekha() {
+    nirdhara n = 0;
+    yadi (graha(4)) {
+        n = pada;
+        apeksha(12);
+        apeksha(2);
+        artha();
+    } anyatha {
+        apeksha(2);
+        artha();
+        apeksha(4);
+        n = pada;
+        apeksha(12);
+    }
+    nirdhara i = sthana(n);
+    yadi (i < 0) { i = sthapana(n); }
+    sthana_lekha(i, 1);
+    apeksha(59);
+}
+karya khanda_lekha() {
+    pravesha();
+    nirdhara line = rekha[pada];
+    apeksha(123);
+    nirdhara purva = sankhya_nama;
+    yavat (!graha(125)) {
+        yadi (jati[pada] == 0) { doshaya(line, "unclosed block at line "); }
+        vakya();
+    }
+    sankhya_nama = purva;
+    gambhirya = gambhirya - 1;
+}
+karya niyama_lekha() {
+    nirdhara punar = shabda("yavat");
+    pada = pada + 1;
+    nirdhara adi_sthana = b.dairghya;
+    apeksha(40);
+    vyakti(1);
+    apeksha(41);
+    b.sandhaya(0x48, 0x85, 0xc0);
+    nirdhara anta_sthana = shakha(0x84);
+    khanda_lekha();
+    yadi (punar) {
+        b.sandhaya(0xe9);
+        bandha(b, sandhi(b), adi_sthana);
+    } anyatha yadi (shabda("anyatha")) {
+        b.sandhaya(0xe9);
+        nirdhara age = sandhi(b);
+        agratah(anta_sthana);
+        anta_sthana = age;
+        pada = pada + 1;
+        yadi (shabda("yadi")) {
+            pravesha();
+            niyama_lekha();
+            gambhirya = gambhirya - 1;
+        } anyatha { khanda_lekha(); }
+    }
+    agratah(anta_sthana);
+}
+karya vakya() {
+    yadi (graha(5)) { sthapaya_lekha(); }
+    anyatha yadi (graha(6)) {
+        apeksha(2);
+        artha();
+        apeksha(59);
+        seva(0);
+    } anyatha yadi (graha(7)) {
+        apeksha(2);
+        artha();
+        b.sandhaya(0x48, 0x85, 0xc0);
+        nirdhara age = shakha(0x8e);
+        nirdhara punar = b.dairghya;
+        b.sandhaya(0x50);
+        khanda_lekha();
+        b.sandhaya(0x58, 0x48, 0xff, 0xc8);
+        bandha(b, shakha(0x85), punar);
+        agratah(age);
+    } anyatha yadi (shabda("karya")) { karya_lekha(); }
+    anyatha yadi (shabda("yadi") || shabda("yavat")) { niyama_lekha(); }
+    anyatha yadi (shabda("phala")) {
+        yadi (!antah) { dosha("return outside function at line "); }
+        pada = pada + 1;
+        yadi (jati[pada] == 59) { sthira(0); }
+        anyatha { vyakti(1); }
+        apeksha(59);
+        b.sandhaya(0xc9, 0xc3);
+    } anyatha yadi (shabda("nirdhara")) {
+        pada = pada + 1;
+        nirdhara n = pada;
+        apeksha(12);
+        apeksha(61);
+        vyakti(1);
+        sthana_lekha(sthapana(n), 1);
+        apeksha(59);
+    } anyatha yadi (shabda("kshipa")) {
+        sthira(rekha[pada]);
+        b.sandhaya(0x50);
+        pada = pada + 1;
+        yadi (!shabda("navam")) { dosha("expected navam at line "); }
+        pada = pada + 1;
+        yadi (!shabda("truti")) { dosha("expected truti at line "); }
+        pada = pada + 1;
+        apeksha(40);
+        vyakti(1);
+        apeksha(41);
+        apeksha(59);
+        b.sandhaya(0x59);
+        seva(7);
+    } anyatha yadi (jati[pada] == 12 && jati[pada + 1] == 61) {
+        nirdhara i = sthana(pada);
+        yadi (i < 0) { dosha("unknown variable at line "); }
+        pada = pada + 2;
+        vyakti(1);
+        sthana_lekha(i, 1);
+        apeksha(59);
+    } anyatha yadi (jati[pada] == 12 && jati[pada + 1] == 91) {
+        sthana_lekha(sthana(pada), 0);
+        b.sandhaya(0x50);
+        pada = pada + 2;
+        vyakti(1);
+        b.sandhaya(0x50);
+        apeksha(93);
+        apeksha(61);
+        vyakti(1);
+        apeksha(59);
+        b.sandhaya(0x5a, 0x59);
+        seva(4);
+    } anyatha yadi (jati[pada] == 12 && (jati[pada + 1] == 40 || jati[pada + 1] == 46)) {
+        vyakti(1);
+        apeksha(59);
+    } anyatha { dosha("expected statement at line "); }
+}
+karya linux_lekha() {
+    # Only the Linux backend needs these function, variable and call tables.
+    b = suchi(262144, 1);
+    elf_adi(b);
+    sevah = suchi(65536, 1);
+    sandhayah = suchi(65536, 4);
+    sthanani = suchi(20, 4);
+    avashyaka = suchi(20, 1);
+    namani = suchi(jati.dairghya, 4);
+    sthiti = suchi(jati.dairghya);
+    karyani = suchi(jati.dairghya, 4);
+    prarambhah = suchi(jati.dairghya, 4);
+    manani = suchi(jati.dairghya, 4);
+    ahvanani = suchi(jati.dairghya, 4);
+    lakshyani = suchi(jati.dairghya, 4);
+    parimanani = suchi(jati.dairghya, 4);
+    nirdhara i = 0;
+    yavat (i < 20) {
+        sthanani.sandhaya(0);
+        avashyaka.sandhaya(0);
+        i = i + 1;
+    }
+    # Empty allocation arena. RBX is the limit and R14 is the next free byte.
+    b.sandhaya(0x31, 0xdb, 0x45, 0x31, 0xf6);
+    b.sandhaya(0x49, 0x89, 0xe7, 0x48, 0x89, 0xe5, 0x48, 0x81, 0xec);
+    nirdhara sthala = sandhi(b);
+    yavat (jati[pada] != 0) { vakya(); }
+    chatur(b, sthala, sthanam);
+    samapana(b, 0);
+    sanyojana();
+    sevayojana();
+    phala elf(b);
+}

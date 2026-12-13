@@ -1,0 +1,5 @@
+workload,revision,compiler_sha256,compiler_bytes,builds,q1_ms,median_ms,q3_ms,image_bytes,instructions
+Three pulses,Previous,392cfaff3b847ebe50e5f976f48f45e633043ea450b9e58a8309a9611bd75807,51498,201,0.742,0.815,0.904,192,198
+Three pulses,Current,c7d8f2df4a6d336f456f8b645a62fccd35eba8e571c0dd2a607f86e32c387f4d,49423,201,0.646,0.717,0.810,156,179
+512 pin changes,Previous,392cfaff3b847ebe50e5f976f48f45e633043ea450b9e58a8309a9611bd75807,51498,101,1.838,1.970,2.117,13416,3354
+512 pin changes,Current,c7d8f2df4a6d336f456f8b645a62fccd35eba8e571c0dd2a607f86e32c387f4d,49423,101,1.089,1.187,1.357,8280,2070

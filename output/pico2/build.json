@@ -1,0 +1,16 @@
+{
+  "board": "pico2",
+  "platform": "rp2350-riscv",
+  "storage": "SRAM",
+  "check": "offline assembly and UF2 checks only",
+  "files": {
+    "pulse.bin": {
+      "bytes": 224,
+      "sha256": "ba433e34a6f61fa816b489b92245179b1d617418a62d85e94635908bdd743936"
+    },
+    "praini-pico2-ram.uf2": {
+      "bytes": 76288,
+      "sha256": "c9cf092470040d44d104d3fb3ded43dfd7d5f153ad497eee8596a95ad0504424"
+    }
+  }
+}

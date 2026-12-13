@@ -1,0 +1,96 @@
+# Rust, JavaScript
+
+nirdhara kriyah = navam kosha([
+    ["yojaya", ["i64::wrapping_add", "add"]],
+    ["vyavakalaya", ["i64::wrapping_sub", "subtract"]],
+    ["gunaya", ["i64::wrapping_mul", "multiply"]],
+    ["vibhaja", ["divide", "divide"]]
+]);
+
+karya yantra_adi() {
+    phala [
+        "use std::io::{self, Write};",
+        "",
+        "#[allow(dead_code)]",
+        "fn divide(left: i64, right: i64) -> io::Result<i64> {",
+        "    if right == 0 {",
+        "        return Err(io::Error::new(io::ErrorKind::InvalidInput, \"division by zero\"));",
+        "    }",
+        "    Ok(left.wrapping_div(right))",
+        "}",
+        "",
+        "fn main() {",
+        "    if let Err(error) = run() {",
+        "        eprintln!(\"runtime error: {error}\");",
+        "        std::process::exit(1);",
+        "    }",
+        "}",
+        "",
+        "#[allow(unused_mut, unused_variables, unused_assignments)]",
+        "fn run() -> io::Result<()> {",
+        "    let mut out = io::BufWriter::new(io::stdout().lock());"
+    ];
+}
+
+karya jala_adi() {
+    phala [
+        "\"use strict\";",
+        "const wrap = value => BigInt.asIntN(64, value);",
+        "const add = (left, right) => wrap(left + right);",
+        "const subtract = (left, right) => wrap(left - right);",
+        "const multiply = (left, right) => wrap(left * right);",
+        "function divide(left, right) {",
+        "    if (right === 0n) throw new Error(\"division by zero\");",
+        "    return wrap(left / right);",
+        "}"
+    ];
+}
+
+karya padalekha(pada) {
+    yadi (pada.jati == "sankhya") { phala [pada.mulya + "i64", pada.mulya + "n"]; }
+    yadi (pada.jati == "nama") { phala ["v" + pada.krama, "v" + pada.krama]; }
+    nirdhara kriya = kriyah.labha(pada.jati);
+    nirdhara vama = padalekha(pada.vama);
+    nirdhara dakshina = padalekha(pada.dakshina);
+    nirdhara yantra = kriya[0] + "(" + vama[0] + ", " + dakshina[0] + ")";
+    yadi (pada.jati == "vibhaja") { yantra = yantra + "?"; }
+    phala [yantra, kriya[1] + "(" + vama[1] + ", " + dakshina[1] + ")"];
+}
+
+karya vakyalekha(vakyani, yantra, jala, antara) {
+    nirdhara i = 0;
+    yavat (i < vakyani.dairghya) {
+        nirdhara vakyam = vakyani[i];
+        nirdhara mulya = padalekha(vakyam.mulya);
+        yadi (vakyam.jati == "darshaya") {
+            yantra.sandhaya(antara + "writeln!(out, \"{}\", " + mulya[0] + ")?;");
+            jala.sandhaya(antara + "print(" + mulya[1] + ");");
+        } anyatha yadi (vakyam.jati == "avartaya") {
+            yantra.sandhaya(antara + "for _ in 0i64.." + mulya[0] + " {");
+            jala.sandhaya(antara + "for (let remaining = " + mulya[1] + "; remaining > 0n; remaining--) {");
+            vakyalekha(vakyam.antah, yantra, jala, antara + "    ");
+            yantra.sandhaya(antara + "}");
+            jala.sandhaya(antara + "}");
+        } anyatha {
+            nirdhara nama = "v" + vakyam.krama;
+            nirdhara vama = nama;
+            nirdhara dakshina = nama;
+            yadi (vakyam.nutana) {
+                vama = "let mut " + nama + ": i64";
+                dakshina = "let " + nama;
+            }
+            yantra.sandhaya(antara + vama + " = " + mulya[0] + ";");
+            jala.sandhaya(antara + dakshina + " = " + mulya[1] + ";");
+        }
+        i = i + 1;
+    }
+}
+
+karya lekhana(krama) {
+    nirdhara yantra = yantra_adi();
+    nirdhara jala = jala_adi();
+    vakyalekha(krama.vakyani, yantra, jala, "    ");
+    yantra.sandhaya("    out.flush()", "}", "");
+    jala.sandhaya("");
+    phala [yantra.yojana("\n"), jala.yojana("\n")];
+}

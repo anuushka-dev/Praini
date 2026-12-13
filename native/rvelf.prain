@@ -1,0 +1,103 @@
+# ELF32 little-endian, ET_EXEC, EM_RISCV. Every offset is in bytes.
+# Only .text and explicitly allocated RAM are part of the load image.
+karya rv_segment(out, p, offset, addr, filesz, memsz, flags) {
+    chatur(out, p, 1);                         # PT_LOAD
+    chatur(out, p + 4, offset);
+    chatur(out, p + 8, addr);
+    chatur(out, p + 12, addr);
+    chatur(out, p + 16, filesz);
+    chatur(out, p + 20, memsz);
+    chatur(out, p + 24, flags);
+    chatur(out, p + 28, 4);
+}
+
+karya rv_section(out, p, name, kind, flags, addr, offset, size, align) {
+    chatur(out, p, name);
+    chatur(out, p + 4, kind);
+    chatur(out, p + 8, flags);
+    chatur(out, p + 12, addr);
+    chatur(out, p + 16, offset);
+    chatur(out, p + 20, size);
+    chatur(out, p + 32, align);
+}
+
+karya rv_string(out, start, s) {
+    nirdhara pos = out.dairghya - start;
+    nirdhara i = 0;
+    yavat (i < s.dairghya) { out.sandhaya(s.sanketa(i)); i = i + 1; }
+    out.sandhaya(0);
+    phala pos;
+}
+
+karya rv_elf() {
+    nirdhara n = rv_order.dairghya;
+    nirdhara text = 52 + 32 * (1 + n);
+    nirdhara sym = text + b.dairghya;
+    nirdhara sh = sym + 16 * (rv_names.dairghya + 2);
+    nirdhara strings = sh + 40 * (5 + n);
+    nirdhara out = suchi(strings + patha.dairghya + 256, 1);
+    out.sandhaya(0x7f, 0x45, 0x4c, 0x46, 1, 1, 1);
+    yavat (out.dairghya < text) { out.sandhaya(0); }
+    ankana(out, 16, 2, 2);
+    ankana(out, 18, 243, 2);
+    chatur(out, 20, 1);
+    chatur(out, 24, rv_base);
+    chatur(out, 28, 52);
+    chatur(out, 32, sh);
+    ankana(out, 40, 52, 2);
+    ankana(out, 42, 32, 2);
+    ankana(out, 44, 1 + n, 2);
+    ankana(out, 46, 40, 2);
+    ankana(out, 48, 5 + n, 2);
+    ankana(out, 50, 4 + n, 2);
+    rv_segment(out, 52, text, rv_base, b.dairghya, b.dairghya, 5);
+    nirdhara i = 0;
+    yavat (i < b.dairghya) { out.sandhaya(b[i]); i = i + 1; }
+    yavat (out.dairghya < strings) { out.sandhaya(0); }
+
+    # Symbol zero and section zero stay empty. Symbol one is _start.
+    out.sandhaya(0);
+    chatur(out, sym + 16, rv_string(out, strings, "_start"));
+    chatur(out, sym + 20, rv_base);
+    chatur(out, sym + 24, b.dairghya);
+    out[sym + 28] = 0x12;                    # GLOBAL FUNC
+    ankana(out, sym + 30, 1, 2);
+    i = 0;
+    yavat (i < rv_names.dairghya) {
+        nirdhara p = sym + 32 + i * 16;
+        chatur(out, p, out.dairghya - strings);
+        chatur(out, p + 4, rv_addr[i]);
+        chatur(out, p + 8, rv_size[i]);
+        out[p + 12] = 0x11;                  # GLOBAL OBJECT
+        ankana(out, p + 14, 0xfff1, 2);       # SHN_ABS for hardware
+        nirdhara token = rv_names[i];
+        nirdhara j = adi[token];
+        yavat (j < anta[token]) { out.sandhaya(varna(j)); j = j + 1; }
+        out.sandhaya(0);
+        i = i + 1;
+    }
+
+    # Section headers: NULL, .text, one .bss per allocation, then metadata.
+    nirdhara names = out.dairghya;
+    out.sandhaya(0);
+    rv_section(out, sh + 40, rv_string(out, names, ".text"), 1, 6, rv_base, text, b.dairghya, 4);
+    nirdhara bss = rv_string(out, names, ".bss");
+    i = 0;
+    yavat (i < n) {
+        # Keep holes untouched. No RAM initialization bytes go in the file.
+        nirdhara k = rv_order[i];
+        rv_segment(out, 84 + i * 32, sym, rv_addr[k], 0, rv_size[k], 6);
+        rv_section(out, sh + 80 + i * 40, bss, 8, 3, rv_addr[k], sym, rv_size[k], 4);
+        ankana(out, sym + 46 + k * 16, 2 + i, 2);
+        i = i + 1;
+    }
+    nirdhara table = sh + 40 * (2 + n);
+    rv_section(out, table, rv_string(out, names, ".symtab"), 2, 0, 0, sym, sh - sym, 4);
+    chatur(out, table + 24, 3 + n);           # .strtab section index
+    chatur(out, table + 28, 1);               # first non-local symbol
+    chatur(out, table + 36, 16);              # sizeof(Elf32_Sym)
+    rv_section(out, table + 40, rv_string(out, names, ".strtab"), 3, 0, 0, strings, names - strings, 1);
+    nirdhara shstr = rv_string(out, names, ".shstrtab");
+    rv_section(out, table + 80, shstr, 3, 0, 0, names, out.dairghya - names, 1);
+    phala out;
+}

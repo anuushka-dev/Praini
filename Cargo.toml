@@ -1,0 +1,5 @@
+[package]
+name = "prain"
+version = "0.1.0"
+edition = "2021"
+description = "A small Sanskrit-inspired native compiler"

@@ -1,0 +1,384 @@
+# Lexical scopes. Negative offsets are locals, positive ones are parameters.
+nirdhara namani = 0;
+nirdhara sthiti = 0;
+nirdhara sankhya_nama = 0;
+nirdhara sthanam = 0;
+nirdhara vishva = 0;
+nirdhara antah = 0;
+nirdhara gambhirya = 0;
+nirdhara karyani = 0;
+nirdhara mukha = 0;
+nirdhara purvani = 0;
+nirdhara prarambhah = 0;
+nirdhara manani = 0;
+nirdhara ahvanani = 0;
+nirdhara lakshyani = 0;
+nirdhara parimanani = 0;
+
+karya sthana(n) {
+    nirdhara i = sankhya_nama;
+    yavat (i > 0) {
+        i = i - 1;
+        yadi (samanam(namani[i], n)) { phala i; }
+    }
+    phala -1;
+}
+karya nama_yojana(n, d) {
+    namani[sankhya_nama] = n;
+    sthiti[sankhya_nama] = d;
+    sankhya_nama = sankhya_nama + 1;
+    phala sankhya_nama - 1;
+}
+karya sthapana(n) {
+    sthanam = sthanam + 8;
+    phala nama_yojana(n, -sthanam);
+}
+karya sthana_lekha(i, likha) {
+    yadi (i < 0) { dosha("unknown variable at line "); }
+    nirdhara op = 0x8b;
+    yadi (likha) { op = 0x89; }
+    nirdhara d = sthiti[i];
+    yadi (d >= -128 && d <= 127) {
+        yadi (antah && i < vishva) { b.sandhaya(0x49, op, 0x47); }
+        anyatha { b.sandhaya(0x48, op, 0x45); }
+        yadi (d < 0) { d = d + 256; }
+        b.sandhaya(d);
+    } anyatha {
+        yadi (antah && i < vishva) { b.sandhaya(0x49, op, 0x87); }
+        anyatha { b.sandhaya(0x48, op, 0x85); }
+        chaturam(d);
+    }
+}
+# Each bucket is a chain of declaration indices plus one. A bucket match
+# is only a hint. Compare the original UTF-8 bytes before resolving a call.
+karya nama_kosha(n) {
+    nirdhara start = adi[n];
+    nirdhara end = anta[n];
+    phala (patha.sanketa(start) * 31 + patha.sanketa(end - 1) + (end - start) * 17) % 257;
+}
+karya karya_sthana(n, h) {
+    yadi (karyani.dairghya == 0) { phala -1; }
+    nirdhara j = mukha[h];
+    yavat (j) {
+        j = j - 1;
+        yadi (samanam(n, karyani[j])) { phala j; }
+        j = purvani[j];
+    }
+    phala -1;
+}
+karya sanyojana() {
+    nirdhara i = 0;
+    yavat (i < ahvanani.dairghya) {
+        pada = ahvanani[i];
+        nirdhara j = karya_sthana(pada, nama_kosha(pada));
+        yadi (j < 0) { dosha("unknown function at line "); }
+        yadi (manani[j] != parimanani[i]) { dosha("wrong argument count at line "); }
+        bandha(b, lakshyani[i], prarambhah[j]);
+        i = i + 1;
+    }
+}
+karya pravesha() {
+    gambhirya = gambhirya + 1;
+    yadi (gambhirya > 96) { dosha("nesting too deep at line "); }
+}
+karya sthira(n) {
+    b.sandhaya(0xb8);
+    chaturam(n);
+}
+karya ahvana() {
+    nirdhara n = pada;
+    nirdhara id = 0;
+    yadi (shabda("pathagraha")) { id = 5; }
+    yadi (shabda("phalalekha")) { id = 6; }
+    yadi (shabda("doshaya")) { id = 7; }
+    yadi (shabda("suchi")) { id = 15; }
+    pada = pada + 2;
+    nirdhara m = 0;
+    yadi (!graha(41)) {
+        yadi (id == 0) {
+            vyakti(1);
+            b.sandhaya(0x50);
+            m = 1;
+            yavat (graha(44)) {
+                vyakti(1);
+                b.sandhaya(0x50);
+                m = m + 1;
+            }
+        } anyatha {
+            vyakti(1);
+            m = 1;
+            yadi (graha(44)) {
+                # Optional literal element width. The ordinary array ABI stays
+                # 64-bit. The compiler uses unsigned bytes and 32-bit indices.
+                yadi (id == 15) {
+                    nirdhara at = adi[pada];
+                    nirdhara width = bindu(at);
+                    nirdhara span = 1;
+                    yadi (varna(at) >= 128) { span = 3; }
+                    yadi (jati[pada] != 1 || anta[pada] - at != span || (width != 1 && width != 4)) {
+                        dosha("expected array width 1 or 4 at line ");
+                    }
+                    pada = pada + 1;
+                    apeksha(41);
+                    b.sandhaya(0xb9, width, 0, 0, 0);  # mov ecx,width
+                    seva(17);
+                    phala;
+                }
+                b.sandhaya(0x50);
+                vyakti(1);
+                b.sandhaya(0x59);
+                m = 2;
+            }
+        }
+        apeksha(41);
+    }
+    yadi (id) {
+        nirdhara expected = id - 5;
+        yadi (id == 15) { expected = 1; }
+        yadi (m != expected) { dosha("wrong primitive argument count at line "); }
+        seva(id);
+    } anyatha {
+        ahvanani.sandhaya(n);
+        parimanani.sandhaya(m);
+        b.sandhaya(0xe8);
+        lakshyani.sandhaya(sandhi(b));
+        yadi (m >= 16) { b.sandhaya(0x48, 0x81, 0xc4); chaturam(m * 8); }
+        anyatha yadi (m) { b.sandhaya(0x48, 0x83, 0xc4, m * 8); }
+    }
+}
+# Only fold complete literal arguments. The normal expression parser handles
+# signs, operators, wider numbers and diagnostics for malformed literals.
+karya laghu_anka(t) {
+    nirdhara kind = jati[t];
+    yadi (kind != 1 && kind != 14) { phala -1; }
+    nirdhara sep = jati[t + 1];
+    yadi (sep != 44 && sep != 41 && sep != 93) { phala -1; }
+    nirdhara i = adi[t];
+    nirdhara end = anta[t];
+    nirdhara base = 10;
+    yadi (kind == 14) { i = i + 2; base = 16; }
+    yadi (i >= end) { phala -1; }
+    nirdhara value = 0;
+    yavat (i < end) {
+        nirdhara digit = anka_mulya(i, base);
+        yadi (digit < 0) { phala -1; }
+        value = value * base + digit;
+        yadi (value > 255) { phala -1; }
+        yadi (patha.sanketa(i) < 128) { i = i + 1; }
+        anyatha { i = i + 3; }
+    }
+    phala value;
+}
+karya sandhaya_eka() {
+    # CALL followed by JMP over the literal bytes. The short jump distance
+    # doubles as the element count. A run never consumes the next expression.
+    yadi (jati[pada] != 0 && jati[pada + 1] == 44) {
+        nirdhara first = laghu_anka(pada);
+        yadi (first >= 0) {
+            nirdhara second = laghu_anka(pada + 2);
+            yadi (second >= 0) {
+                seva(18);
+                b.sandhaya(0xeb);
+                nirdhara pos = b.dairghya;
+                b.sandhaya(0, first, second);
+                pada = pada + 3;
+                nirdhara next = 0;
+                yavat (next >= 0 && jati[pada] == 44 && b.dairghya - pos <= 127) {
+                    next = laghu_anka(pada + 1);
+                    yadi (next >= 0) { b.sandhaya(next); pada = pada + 2; }
+                }
+                b[pos] = b.dairghya - pos - 1;
+                phala;
+            }
+        }
+    }
+    b.sandhaya(0x50);
+    vyakti(1);
+    b.sandhaya(0x59);
+    seva(3);
+}
+karya anukrama(aksharam) {
+    b.sandhaya(0x50);
+    vyakti(1);
+    b.sandhaya(0x59);
+    yadi (aksharam) {
+        b.sandhaya(0x48, 0x3b, 0x01);
+        apatti(0x83, 9);
+        b.sandhaya(0x0f, 0xb6, 0x44, 1, 8);
+        apeksha(41);
+    } anyatha { seva(16); apeksha(93); }
+}
+karya moolam() {
+    nirdhara t = jati[pada];
+    yadi (t == 1 || t == 14) { sankhya(0); }
+    anyatha yadi (graha(45)) {
+        yadi (jati[pada] == 1 || jati[pada] == 14) { sankhya(1); }
+        anyatha { vyakti(7); }
+        b.sandhaya(0x48, 0xf7, 0xd8);
+    } anyatha yadi (graha(33)) {
+        vyakti(7);
+        b.sandhaya(0x48, 0x85, 0xc0, 0x0f, 0x94, 0xc0, 0x0f, 0xb6, 0xc0);
+    } anyatha yadi (graha(40)) {
+        vyakti(1);
+        apeksha(41);
+    } anyatha yadi (t == 13) { mala_lekhana(); }
+    anyatha yadi (graha(91)) {
+        seva(2);
+        yadi (!graha(93)) {
+            sandhaya_eka();
+            yavat (graha(44)) { sandhaya_eka(); }
+            apeksha(93);
+        }
+    } anyatha yadi (t == 12 && jati[pada + 1] == 40) { ahvana(); }
+    anyatha yadi (t == 12) {
+        sthana_lekha(sthana(pada), 0);
+        pada = pada + 1;
+    } anyatha { dosha("expected an expression at line "); }
+    yavat (jati[pada] == 91 || jati[pada] == 46) {
+        yadi (graha(91)) { anukrama(0); }
+        anyatha {
+            pada = pada + 1;
+            yadi (shabda("dairghya")) {
+                pada = pada + 1;
+                b.sandhaya(0x48, 0x8b, 0);
+            } anyatha yadi (shabda("sanketa")) {
+                pada = pada + 1;
+                apeksha(40);
+                anukrama(1);
+            } anyatha yadi (shabda("sandhaya")) {
+                pada = pada + 1;
+                apeksha(40);
+                sandhaya_eka();
+                yavat (graha(44)) { sandhaya_eka(); }
+                apeksha(41);
+            } anyatha { dosha("unknown operation at line "); }
+        }
+    }
+}
+karya bala(t) {
+    yadi (t == 261) { phala 1; }
+    yadi (t == 260) { phala 2; }
+    yadi (t == 256 || t == 257) { phala 3; }
+    yadi (t == 258 || t == 259 || t == 60 || t == 62) { phala 4; }
+    yadi (t == 43 || t == 45) { phala 5; }
+    yadi (t == 42 || t == 47 || t == 37) { phala 6; }
+    phala 0;
+}
+karya tulya(t) {
+    nirdhara cc = 0x94;
+    yadi (t == 257) { cc = 0x95; }
+    yadi (t == 60) { cc = 0x9c; }
+    yadi (t == 62) { cc = 0x9f; }
+    yadi (t == 258) { cc = 0x9e; }
+    yadi (t == 259) { cc = 0x9d; }
+    b.sandhaya(0x0f, cc, 0xc0, 0x0f, 0xb6, 0xc0);
+}
+karya ganana(t) {
+    yadi (t == 43) { b.sandhaya(0x48, 1, 0xc8); }
+    anyatha yadi (t == 45) { b.sandhaya(0x48, 0x29, 0xc8); }
+    anyatha yadi (t == 42) { b.sandhaya(0x48, 0x0f, 0xaf, 0xc1); }
+    anyatha yadi (t == 47 || t == 37) {
+        b.sandhaya(0x48, 0x85, 0xc9);
+        apatti(0x84, 8);
+        b.sandhaya(0x48, 0x83, 0xf9, 0xff, 0x75, 7, 0x48, 0xf7, 0xd8, 0x31, 0xd2);
+        b.sandhaya(0xeb, 5, 0x48, 0x99, 0x48, 0xf7, 0xf9);
+        yadi (t == 37) { b.sandhaya(0x48, 0x89, 0xd0); }
+    } anyatha {
+        b.sandhaya(0x48, 0x39, 0xc8);
+        tulya(t);
+    }
+}
+# A complete small RHS can use a single immediate instruction. A following
+# stronger operator must still be handled by the precedence parser.
+karya laghu_ganana(t) {
+    yadi (t == 47 || t == 37 || jati[pada] != 1) { phala 0; }
+    nirdhara next = jati[pada + 1];
+    yadi (next == 46 || next == 91 || bala(next) > bala(t)) { phala 0; }
+    nirdhara i = adi[pada];
+    nirdhara n = 0;
+    yavat (i < anta[pada]) {
+        n = n * 10 + bindu(i);
+        yadi (n > 127) { phala 0; }
+        yadi (varna(i) < 128) { i = i + 1; }
+        anyatha { i = i + 3; }
+    }
+    pada = pada + 1;
+    yadi (t == 43) { b.sandhaya(0x48, 0x83, 0xc0, n); }
+    anyatha yadi (t == 45) { b.sandhaya(0x48, 0x83, 0xe8, n); }
+    anyatha yadi (t == 42) { b.sandhaya(0x48, 0x6b, 0xc0, n); }
+    anyatha {
+        b.sandhaya(0x48, 0x83, 0xf8, n);
+        tulya(t);
+    }
+    phala 1;
+}
+karya vyakti(minimum) {
+    pravesha();
+    moolam();
+    yavat (bala(jati[pada]) >= minimum) {
+        nirdhara t = jati[pada];
+        pada = pada + 1;
+        yadi (t == 260 || t == 261) {
+            b.sandhaya(0x48, 0x85, 0xc0);
+            nirdhara age = shakha(t - 128);
+            vyakti(bala(t) + 1);
+            agratah(age);
+        } anyatha yadi (!laghu_ganana(t)) {
+            b.sandhaya(0x50);
+            vyakti(bala(t) + 1);
+            b.sandhaya(0x48, 0x89, 0xc1, 0x58);
+            ganana(t);
+        }
+    }
+    gambhirya = gambhirya - 1;
+}
+karya karya_lekha() {
+    yadi (gambhirya != 0) { dosha("function must be at top level at line "); }
+    pada = pada + 1;
+    nirdhara i = 0;
+    yadi (jati[pada] != 12) { dosha("expected function name at line "); }
+    yadi (karyani.dairghya == 0) {
+        mukha = suchi(257, 4);
+        purvani = suchi(jati.dairghya, 4);
+        yavat (i < 257) { mukha.sandhaya(0); i = i + 1; }
+    }
+    nirdhara h = nama_kosha(pada);
+    yadi (karya_sthana(pada, h) >= 0) { dosha("duplicate function at line "); }
+    purvani.sandhaya(mukha[h]);
+    karyani.sandhaya(pada);
+    mukha[h] = karyani.dairghya;
+    apeksha(12);
+    apeksha(40);
+    antah = 1;
+    vishva = sankhya_nama;
+    nirdhara purva = sthanam;
+    sthanam = 0;
+    yadi (jati[pada] != 41) {
+        nama_yojana(pada, 0);
+        apeksha(12);
+        yavat (graha(44)) {
+            yadi (sthana(pada) >= vishva) { dosha("duplicate parameter at line "); }
+            nama_yojana(pada, 0);
+            apeksha(12);
+        }
+    }
+    apeksha(41);
+    manani.sandhaya(sankhya_nama - vishva);
+    i = vishva;
+    yavat (i < sankhya_nama) {
+        sthiti[i] = (sankhya_nama - i + 1) * 8;
+        i = i + 1;
+    }
+    b.sandhaya(0xe9);
+    nirdhara age = sandhi(b);
+    prarambhah.sandhaya(b.dairghya);
+    b.sandhaya(0x55, 0x48, 0x89, 0xe5, 0x48, 0x81, 0xec);
+    nirdhara dhara_sthana = sandhi(b);
+    khanda_lekha();
+    b.sandhaya(0x31, 0xc0, 0xc9, 0xc3);
+    agratah(age);
+    chatur(b, dhara_sthana, sthanam);
+    sthanam = purva;
+    sankhya_nama = vishva;
+    antah = 0;
+}

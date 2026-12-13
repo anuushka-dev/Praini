@@ -1,0 +1,91 @@
+# Test-only Pico 2 backend. The SDK owns startup, the pin mux and USB.
+# ILP32 ABI: a0 = void (*hold_ms)(uint32_t), a1 = seven output words.
+# Return the sample count in a0. Preserve the return address and s0..s2.
+karya pico_target() {
+    phala shabda("pico2") || shabda("पिको२");
+}
+
+karya pico_pin() {
+    apeksha(2);
+    nirdhara t = pada;
+    yadi (rv_ankah(31) != 2) { doshaya(rekha[t], "Pico 2 test requires GP2 at line "); }
+    apeksha(59);
+}
+
+karya pico_phase(high, delay) {
+    # Atomic writes to SIO GPIO_OUT_SET or GPIO_OUT_CLR. Mask GP25 and GP2.
+    chaturam(0xd00002b7);  # lui t0,0xd0000
+    chaturam(0x02000337);  # lui t1,0x2000
+    rv_addi(6, 6, 4);
+    yadi (high) { chaturam(0x0062ac23); }      # sw t1,24(t0)
+    anyatha { chaturam(0x0262a023); }         # sw t1,32(t0)
+    chaturam(0x0ff0000f);                     # fence iorw,iorw
+    rv_addi(10, 0, delay);
+    chaturam(0x000400e7);                     # jalr ra,0(s0)
+    # The callback can clobber t0..t2. Read the input pad, never the latch.
+    chaturam(0xd00002b7);
+    chaturam(0x0042a383);                     # lw t2,4(t0)
+    chaturam(0x0033d393);                     # srli t2,t2,3
+    chaturam(0x0013f393);                     # andi t2,t2,1
+    chaturam(0x0074a023);                     # sw t2,0(s1)
+    rv_addi(9, 9, 4);
+}
+
+karya pico_hold() {
+    yadi (!shabda("pratiksha") && !shabda("प्रतीक्षा")) { dosha("expected pratiksha at line "); }
+    pada = pada + 1;
+    apeksha(2);
+    nirdhara n = rv_ankah(1000);
+    yadi (n < 20) { dosha("expected 20 to 1000 ms at line "); }
+    yadi (!shabda("ms") && !shabda("मिलीसेकंड")) { dosha("expected ms at line "); }
+    pada = pada + 1;
+    apeksha(59);
+    phala n;
+}
+
+karya pico_lekha() {
+    pada = pada + 1;
+    apeksha(59);
+    yadi (!shabda("nirgama") && !shabda("निर्गम")) { dosha("expected nirgama at line "); }
+    pada = pada + 1;
+    pico_pin();
+    apeksha(7);
+    apeksha(2);
+    nirdhara t = pada;
+    # The board and capture protocol have exactly seven samples.
+    yadi (rv_ankah(2047) != 3) { doshaya(rekha[t], "expected three pulses at line "); }
+    apeksha(123);
+    yadi (!shabda("uccha") && !shabda("उच्च")) { dosha("expected uccha at line "); }
+    pada = pada + 1;
+    pico_pin();
+    nirdhara up = pico_hold();
+    yadi (!shabda("nicha") && !shabda("नीच")) { dosha("expected nicha at line "); }
+    pada = pada + 1;
+    pico_pin();
+    nirdhara down = pico_hold();
+    apeksha(125);
+    yadi (jati[pada] != 0) { dosha("unexpected command at line "); }
+
+    b = suchi(256, 1);
+    rv_addi(2, 2, -16);
+    chaturam(0x00112623);                     # sw ra,12(sp)
+    chaturam(0x00812423);                     # sw s0,8(sp)
+    chaturam(0x00912223);                     # sw s1,4(sp)
+    chaturam(0x01212023);                     # sw s2,0(sp)
+    rv_addi(8, 10, 0);
+    rv_addi(9, 11, 0);
+    pico_phase(0, 20);
+    rv_addi(18, 0, 3);
+    nirdhara start = b.dairghya;
+    pico_phase(1, up);
+    pico_phase(0, down);
+    rv_punar(18, start, rekha[t]);
+    rv_addi(10, 0, 7);
+    chaturam(0x00c12083);                     # lw ra,12(sp)
+    chaturam(0x00812403);                     # lw s0,8(sp)
+    chaturam(0x00412483);                     # lw s1,4(sp)
+    chaturam(0x00012903);                     # lw s2,0(sp)
+    rv_addi(2, 2, 16);
+    chaturam(0x00008067);                     # ret
+    phala b;
+}

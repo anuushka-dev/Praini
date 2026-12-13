@@ -1,0 +1,32 @@
+# Linux ELF64, little-endian, x86-64. One read/execute segment and a writable stack.
+# Emit the code after the two program headers, then patch sizes in place.
+karya elf_adi(b) {
+    b.sandhaya(0x7f, 0x45, 0x4c, 0x46, 2, 1, 1);
+    yavat (b.dairghya < 176) { b.sandhaya(0); }
+}
+karya elf(b) {
+    nirdhara adhara = 0x400000;
+    nirdhara adi = 64 + 2 * 56;
+    nirdhara vistara = b.dairghya;
+    ankana(b, 16, 2, 2);                       # ET_EXEC
+    ankana(b, 18, 62, 2);                      # EM_X86_64
+    ankana(b, 20, 1, 4);
+    ankana(b, 24, adhara + adi, 8);            # entry point
+    ankana(b, 32, 64, 8);                      # program header offset
+    ankana(b, 52, 64, 2);
+    ankana(b, 54, 56, 2);
+    ankana(b, 56, 2, 2);
+
+    ankana(b, 64, 1, 4);                      # PT_LOAD
+    ankana(b, 68, 5, 4);                      # read + execute
+    ankana(b, 80, adhara, 8);
+    ankana(b, 88, adhara, 8);
+    ankana(b, 96, vistara, 8);
+    ankana(b, 104, vistara, 8);
+    ankana(b, 112, 4096, 8);
+    ankana(b, 120, 0x6474e551, 4);            # PT_GNU_STACK
+    ankana(b, 124, 6, 4);                     # read + write
+    ankana(b, 168, 16, 8);
+
+    phala b;
+}

@@ -1,0 +1,195 @@
+# RV32I, little endian. SiFive FE310-G002 manual v1p0, tables 51 and 52.
+# x5 GPIO base, x6 mask, x7 value, x8 delay, x9..x31 loop counters.
+nirdhara pinah = 0;
+karya rv_ankah(sima) {
+    yadi (jati[pada] != 1) { dosha("expected unsigned decimal at line "); }
+    nirdhara i = adi[pada];
+    nirdhara v = 0;
+    yavat (i < anta[pada]) {
+        v = v * 10 + bindu(i);
+        yadi (v > sima) { dosha("RV32I operand out of range at line "); }
+        yadi (varna(i) < 128) { i = i + 1; }
+        anyatha { i = i + 3; }
+    }
+    pada = pada + 1;
+    phala v;
+}
+karya rv_addi(rd, rs, n) {
+    yadi (n < 0) { n = n + 4096; }
+    chaturam(n * 1048576 + rs * 32768 + rd * 128 + 0x13);
+}
+karya rv_punar(r, arambha, pankti_anka) {
+    rv_addi(r, r, -1);
+    nirdhara d = arambha - b.dairghya;
+    yadi (d < -4096) { doshaya(pankti_anka, "RV32I branch out of range at line "); }
+    # BNE r,x0,d. Immediate bits 12 | 10:5 | 4:1 | 11.
+    d = d + 8192;
+    nirdhara lo = d % 32;
+    nirdhara mid = d % 2048 - lo;
+    nirdhara hi = d % 4096 - d % 2048;
+    chaturam(0x80001063 + r * 32768 + lo * 128 + mid * 1048576 + hi / 16);
+}
+karya rv_mukha(pin, ucca) {
+    nirdhara mask = 1;
+    yavat (pin > 0) {
+        mask = mask * 2;
+        pin = pin - 1;
+    }
+    # A positive signed I-immediate can hold bits 0..10. Bit 11 is its sign.
+    yadi (mask < 2048) { phala mask; }
+    yadi (mask == 2048) {
+        yadi (ucca) {
+            chaturam(0x00001337);
+            rv_addi(6, 6, -2048);
+        } anyatha {
+            chaturam(0xfffff337);
+            rv_addi(6, 6, 2047);
+        }
+    } anyatha {
+        # Bits 12..31 fit a single LUI x6. Invert for a clear.
+        chaturam(mask + 0x337);
+        yadi (!ucca) { chaturam(0xfff34313); }
+    }
+    phala 0;
+}
+karya rv_badala(offset, ucca, mask) {
+    # Naturally aligned LW and SW with a mask, preserving other GPIO pins.
+    chaturam(0x0002a383 + offset * 1048576);
+    yadi (mask) {
+        yadi (ucca) { chaturam(0x0003e393 + mask * 1048576); }
+        anyatha { chaturam(0x0003f393 + (4095 - mask) * 1048576); }
+    } anyatha yadi (ucca) { chaturam(0x0063e3b3); }
+    anyatha { chaturam(0x0063f3b3); }
+    chaturam(0x0072a023 + (offset % 32) * 128 + (offset - offset % 32) * 1048576);
+    chaturam(0x0ff0000f);
+}
+# PRCI reset profile (FE310-G002 manual v1p4, chapter 6). HFXOSC is
+# selected through the bypassed PLL only after RDY. Never disable HFROSC.
+karya rv_ghati() {
+    pada = pada + 1;
+    nirdhara crystal = shabda("hfxosc");
+    yadi (!crystal && !shabda("hfrosc")) { dosha("expected hfrosc or hfxosc at line "); }
+    pada = pada + 1;
+    apeksha(3);
+    nirdhara t = pada;
+    chaturam(0x10008337);  # x6 = PRCI
+    yadi (crystal) {
+        nirdhara n = rv_ankah(2047);
+        yadi (!n) { doshaya(rekha[t], "expected positive ready timeout at line "); }
+        chaturam(0x400003b7);  # x7 = enable
+        chaturam(0x00732223);  # sw x7,4(x6)
+        chaturam(0x0ff0000f);
+        rv_addi(8, 0, n);
+        nirdhara poll = b.dairghya;
+        chaturam(0x00432383);  # lw x7,4(x6)
+        chaturam(0x0003c863);  # blt x7,x0,+16, ready is bit 31
+        rv_punar(8, poll, rekha[t]);
+        chaturam(0x0000006f);  # timeout, park on the internal oscillator
+        chaturam(0x00832383);  # lw x7,8(x6)
+        chaturam(0x00010437);  # PLLSEL
+        chaturam(0x0083e3b3);
+        chaturam(0x00732423);
+    } anyatha {
+        nirdhara divisor = rv_ankah(64);
+        yadi (!divisor) { doshaya(rekha[t], "expected divider 1..64 at line "); }
+        chaturam(0x00032383);  # preserve the trim and enable fields
+        chaturam(0xfc03f393);
+        yadi (divisor != 1) { chaturam(0x0003e393 + (divisor - 1) * 1048576); }
+        chaturam(0x00732023);
+    }
+    apeksha(59);
+    chaturam(0x0ff0000f);
+}
+karya rv_adesh(stara) {
+    yadi (b.dairghya >= 16384) { dosha("RV32I image exceeds 16 KiB at line "); }
+    nirdhara rekha_anka = rekha[pada];
+    yadi (graha(7)) {
+        yadi (stara >= 23) { dosha("too many RV32I loops at line "); }
+        apeksha(2);
+        nirdhara n = rv_ankah(2047);
+        yadi (n == 0) { doshaya(rekha_anka, "expected positive count at line "); }
+        apeksha(123);
+        rv_addi(9 + stara, 0, n);
+        nirdhara punar = b.dairghya;
+        yavat (!graha(125)) {
+            yadi (jati[pada] == 0) { doshaya(rekha_anka, "unclosed repeat block at line "); }
+            rv_adesh(stara + 1);
+        }
+        rv_punar(9 + stara, punar, rekha_anka);
+    } anyatha yadi (graha(5)) { rv_assign(); }
+    anyatha yadi (shabda("pratiksha") || shabda("प्रतीक्षा")) {
+        pada = pada + 1;
+        apeksha(2);
+        nirdhara n = rv_ankah(2047);
+        yadi (n == 0) { doshaya(rekha_anka, "expected positive delay at line "); }
+        yadi (shabda("ms") || shabda("मिलीसेकंड")) { dosha("rv32i delays use iterations, remove ms at line "); }
+        apeksha(59);
+        rv_addi(8, 0, n);
+        rv_punar(8, b.dairghya, rekha_anka);
+    } anyatha {
+        nirdhara rachana = shabda("nirgama") || shabda("निर्गम");
+        nirdhara ucca = shabda("uccha") || shabda("उच्च");
+        yadi (!rachana && !ucca && !shabda("nicha") && !shabda("नीच")) {
+            dosha("expected GPIO command at line ");
+        }
+        pada = pada + 1;
+        apeksha(2);
+        nirdhara pin = rv_ankah(31);
+        apeksha(59);
+        yadi (rachana) {
+            yadi (stara != 0) { doshaya(rekha_anka, "configure pins before loops at line "); }
+            yadi (!rv_gpio) {
+                chaturam(0x100122b7);
+                rv_gpio = 1;
+            }
+            pinah[pin] = 1;
+            nirdhara mask = rv_mukha(pin, 0);
+            rv_badala(8, 0, mask);
+            rv_badala(56, 0, mask);
+            rv_badala(64, 0, mask);
+            rv_badala(12, 0, mask);
+            yadi (!mask) { chaturam(0xfff34313); }
+            rv_badala(8, 1, mask);
+        } anyatha {
+            yadi (!pinah[pin]) { doshaya(rekha_anka, "use nirgama before driving GPIO at line "); }
+            rv_badala(12, ucca, rv_mukha(pin, ucca));
+        }
+    }
+}
+karya rv32_lekha() {
+    b = suchi(20480, 1);
+    pada = pada + 1;
+    nirdhara linked = shabda("elf") || shabda("एल्फ");
+    yadi (linked) { pada = pada + 1; }
+    apeksha(59);
+    yadi (shabda("arambha") || shabda("आरम्भ")) {
+        yadi (!linked) { dosha("custom entry requires ELF at line "); }
+        pada = pada + 1;
+        rv_base = rv_uint();
+        yadi (rv_base < 0x80000000 || rv_base >= rv_end || rv_base % 4 != 0) {
+            dosha("invalid DTIM entry at line ");
+        }
+        apeksha(59);
+    }
+    yadi (linked || shabda("suchaka") || shabda("सूचक")) {
+        rv_names = suchi(128, 4);
+        rv_addr = suchi(128, 4);
+        rv_size = suchi(128, 4);
+        rv_order = suchi(128, 1);
+        yavat (shabda("suchaka") || shabda("सूचक")) { rv_declare(); }
+        rv_layout();
+    }
+    yadi (shabda("ghati") || shabda("घटी")) { rv_ghati(); }
+    pinah = suchi(32, 1);
+    nirdhara i = 0;
+    yavat (i < 32) { pinah.sandhaya(0); i = i + 1; }
+    yavat (jati[pada] != 0) {
+        rv_adesh(0);
+        yadi (b.dairghya > 16380) { dosha("RV32I image exceeds 16 KiB at line "); }
+    }
+    yadi (rv_calls) { rv_guard(); }
+    chaturam(0x0000006f);
+    yadi (rv_base + b.dairghya > rv_limit) { dosha("link error, code exceeds DTIM or overlaps data at line "); }
+    yadi (linked) { phala rv_elf(); }
+    phala b;
+}

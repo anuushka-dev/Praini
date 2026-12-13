@@ -1,0 +1,5 @@
+# Wait up to 64 status reads for the simulated external oscillator.
+yantra rv32i;
+ghati hfxosc karana 64;
+nirgama karma 5;
+uccha karma 5;

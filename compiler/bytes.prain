@@ -1,0 +1,83 @@
+# Shared by Studio and the native Praini compiler.
+karya ankana(b, sthana, mulya, vistara) {
+    nirdhara i = 0;
+    yavat (i < vistara) {
+        nirdhara ansha = mulya % 256;
+        b[sthana + i] = ansha;
+        mulya = (mulya - ansha) / 256;
+        i = i + 1;
+    }
+}
+
+karya chatur(b, sthana, mulya) {
+    yadi (mulya < 0) { mulya = mulya + 4294967296; }
+    ankana(b, sthana, mulya, 4);
+}
+
+# Reserve a relative displacement and fill it when the destination is known.
+karya sandhi(b) {
+    nirdhara sthana = b.dairghya;
+    b.sandhaya(0, 0, 0, 0);
+    phala sthana;
+}
+
+karya bandha(b, sthana, lakshya) {
+    nirdhara antara = lakshya - sthana - 4;
+    yadi (antara < -2147483648 || antara > 2147483647) {
+        kshipa navam truti("machine code exceeds the x86-64 branch range");
+    }
+    chatur(b, sthana, antara);
+}
+
+karya sanyoga(b, sthanani) {
+    nirdhara i = 0;
+    yavat (i < sthanani.dairghya) {
+        bandha(b, sthanani[i], b.dairghya);
+        i = i + 1;
+    }
+}
+
+# Format a signed integer backwards, using unsigned division for the magnitude.
+karya darshana(b) { phala darshana_fd(b, 1); }
+
+karya darshana_fd(b, fd) {
+    b.sandhaya(0x48, 0x83, 0xec, 32);            # sub rsp,32
+    b.sandhaya(0x48, 0x8d, 0x74, 0x24, 31);      # lea rsi,[rsp+31]
+    b.sandhaya(0xc6, 0x06, 10);                 # newline
+    b.sandhaya(0x49, 0x89, 0xc0);               # mov r8,rax
+    b.sandhaya(0x48, 0x85, 0xc0, 0x79, 3);      # test rax,rax / jns magnitude
+    b.sandhaya(0x48, 0xf7, 0xd8);               # neg rax
+    b.sandhaya(0xb9, 10, 0, 0, 0);              # mov ecx,10
+    nirdhara adi = b.dairghya;
+    b.sandhaya(0x31, 0xd2, 0x48, 0xf7, 0xf1);   # xor edx,edx / div rcx
+    b.sandhaya(0x80, 0xc2, 48, 0x48, 0xff, 0xce, 0x88, 0x16);  # prepend digit
+    b.sandhaya(0x48, 0x85, 0xc0, 0x0f, 0x85);   # test rax,rax / jnz
+    bandha(b, sandhi(b), adi);
+    b.sandhaya(0x4d, 0x85, 0xc0, 0x79, 6);      # test r8,r8 / jns length
+    b.sandhaya(0x48, 0xff, 0xce, 0xc6, 0x06, 45); # prepend minus
+    b.sandhaya(0x48, 0x8d, 0x54, 0x24, 32, 0x48, 0x29, 0xf2); # rdx = end - rsi
+    b.sandhaya(0xbf, fd, 0, 0, 0, 0xe8);        # fd / call write
+    nirdhara sthana = sandhi(b);
+    b.sandhaya(0x48, 0x83, 0xc4, 32, 0xc3);      # add rsp,32 / ret
+    phala sthana;
+}
+
+karya samapana(b, phalam) {
+    b.sandhaya(0xbf, phalam, 0, 0, 0);          # exit status
+    b.sandhaya(0xb8, 60, 0, 0, 0, 0x0f, 0x05);  # Linux exit
+}
+
+# Linux write(fd, buffer, length), retrying interrupted and partial writes.
+karya nirgama(b) {
+    nirdhara adi = b.dairghya;
+    b.sandhaya(0xb8, 1, 0, 0, 0, 0x0f, 0x05);
+    b.sandhaya(0x48, 0x83, 0xf8, 0xfc, 0x0f, 0x84); # cmp rax,-EINTR / je
+    bandha(b, sandhi(b), adi);
+    b.sandhaya(0x48, 0x85, 0xc0, 0x0f, 0x8e);
+    nirdhara vipatti = sandhi(b);
+    b.sandhaya(0x48, 0x01, 0xc6, 0x48, 0x29, 0xc2, 0x0f, 0x85);
+    bandha(b, sandhi(b), adi);
+    b.sandhaya(0xc3);
+    bandha(b, vipatti, b.dairghya);
+    samapana(b, 1);
+}

@@ -1,0 +1,216 @@
+# Single-image RV32I linker. Addresses and sizes are in bytes. The allocation
+# list is sorted by address. Empty gaps between explicit reservations are free.
+nirdhara rv_base = 0x80000000;
+nirdhara rv_end = 0x80004000;
+nirdhara rv_names = 0;
+nirdhara rv_addr = 0;
+nirdhara rv_size = 0;
+nirdhara rv_order = 0;
+nirdhara rv_calls = 0;
+nirdhara rv_count = 0;
+nirdhara rv_limit = 0x80004000;
+nirdhara rv_gpio = 0;
+
+karya rv_uint() {
+    yadi (jati[pada] == 1) { phala rv_ankah(0xffffffff); }
+    yadi (jati[pada] != 14) { dosha("expected 32-bit integer at line "); }
+    nirdhara i = adi[pada] + 2;
+    yadi (i >= anta[pada]) { dosha("missing hexadecimal digits at line "); }
+    nirdhara n = 0;
+    yavat (i < anta[pada]) {
+        yadi (varna(i) > 127) { dosha("invalid hexadecimal digit at line "); }
+        n = n * 16 + ankita(i, 16);
+        yadi (n > 0xffffffff) { dosha("32-bit integer out of range at line "); }
+        i = i + 1;
+    }
+    pada = pada + 1;
+    phala n;
+}
+karya rv_io(a) {
+    phala (a >= 0x10008000 && a <= 0x1000800c) || a == 0x10012008 ||
+        a == 0x1001200c || a == 0x10012038 || a == 0x10012040;
+}
+karya rv_find(t) {
+    nirdhara k = 0;
+    yavat (k < rv_count) {
+        yadi (samanam(t, rv_names[k])) { phala k; }
+        k = k + 1;
+    }
+    phala -1;
+}
+karya rv_declare() {
+    pada = pada + 1;
+    yadi (rv_count == 128) { dosha("too many pointers at line "); }
+    yadi (shabda("_start") || rv_find(pada) >= 0) { dosha("duplicate symbol at line "); }
+    nirdhara t = pada;
+    apeksha(12);
+    nirdhara a = 0;
+    nirdhara n = 1;
+    yadi (graha(4)) {
+        a = rv_uint();
+        yadi (a % 4 != 0) { doshaya(rekha[t], "unaligned pointer at line "); }
+        yadi (!rv_io(a) && (a < rv_base || a >= rv_end)) {
+            doshaya(rekha[t], "outside DTIM or allowed registers at line ");
+        }
+    }
+    yadi (graha(3)) { n = rv_ankah(4096); }
+    yadi (n == 0 || (rv_io(a) && n != 1)) { doshaya(rekha[t], "bad pointer extent at line "); }
+    apeksha(59);
+    rv_names.sandhaya(t);
+    rv_addr.sandhaya(a);
+    rv_size.sandhaya(4 * n);
+    rv_count = rv_count + 1;
+}
+karya rv_insert(k) {
+    nirdhara pos = rv_order.dairghya;
+    nirdhara a = rv_addr[k];
+    nirdhara stop = a + rv_size[k];
+    yadi (stop > rv_end || a < rv_base) {
+        doshaya(rekha[rv_names[k]], "allocation outside DTIM at line ");
+    }
+    yavat (pos > 0 && rv_addr[rv_order[pos - 1]] > a) {
+        rv_order[pos] = rv_order[pos - 1];
+        pos = pos - 1;
+    }
+    yadi ((pos > 0 && rv_addr[rv_order[pos - 1]] + rv_size[rv_order[pos - 1]] > a) ||
+        (pos + 1 < rv_order.dairghya && stop > rv_addr[rv_order[pos + 1]])) {
+        doshaya(rekha[rv_names[k]], "overlapping allocations at line ");
+    }
+    rv_order[pos] = k;
+    yadi (a < rv_limit) { rv_limit = a; }
+}
+karya rv_layout() {
+    nirdhara i = 0;
+    yavat (i < rv_count) {
+        yadi (rv_addr[i] >= rv_base) { rv_insert(i); }
+        i = i + 1;
+    }
+    i = 0;
+    yavat (i < rv_count) {
+        yadi (rv_addr[i] == 0) {
+            # First fit from high addresses leaves contiguous space for code.
+            nirdhara top = rv_end;
+            nirdhara j = rv_order.dairghya;
+            yavat (j > 0 && top - rv_size[i] < rv_addr[rv_order[j - 1]] + rv_size[rv_order[j - 1]]) {
+                j = j - 1;
+                top = rv_addr[rv_order[j]];
+            }
+            rv_addr[i] = top - rv_size[i];
+            rv_insert(i);
+        }
+        i = i + 1;
+    }
+}
+
+# Split a 32-bit absolute address into rounded HI20 and signed LO12.
+karya rv_lo(a) {
+    nirdhara n = a % 4096;
+    yadi (n >= 2048) { phala n - 4096; }
+    phala n;
+}
+karya rv_li(rd, a) {
+    nirdhara lo = rv_lo(a);
+    nirdhara hi = (a - lo) % 0x100000000;
+    yadi (hi == 0) { rv_addi(rd, 0, lo); }
+    anyatha {
+        chaturam(hi + rd * 128 + 0x37);
+        yadi (lo != 0) { rv_addi(rd, rd, lo); }
+    }
+}
+karya rv_ref(likha) {
+    nirdhara k = rv_find(pada);
+    yadi (k < 0) { dosha("undefined pointer at line "); }
+    nirdhara t = pada;
+    pada = pada + 1;
+    nirdhara offset = 0;
+    yadi (graha(91)) {
+        offset = 4 * rv_uint();
+        apeksha(93);
+    }
+    yadi (offset >= rv_size[k]) { doshaya(rekha[t], "pointer index out of bounds at line "); }
+    nirdhara a = rv_addr[k] + offset;
+    yadi (likha && a < rv_base) { doshaya(rekha[t], "register pointer is read-only at line "); }
+    phala a;
+}
+karya rv_lw(rd, a) {
+    nirdhara lo = rv_lo(a);
+    chaturam(a - lo + 0x337);
+    yadi (lo < 0) { lo = lo + 4096; }
+    chaturam(lo * 1048576 + 0x32003 + rd * 128);
+    yadi (a < rv_base) { chaturam(0x0ff0000f); }
+}
+karya rv_sw(a) {
+    nirdhara lo = rv_lo(a);
+    chaturam(a - lo + 0x337);
+    yadi (lo < 0) { lo = lo + 4096; }
+    chaturam(0x00732023 + lo % 32 * 128 + (lo - lo % 32) * 1048576);
+}
+
+# All *p accesses call one shared bounds check. x6 holds the address,
+# x7 the value and x8 the scratch operand. No stack or heap on the target.
+karya rv_deref(likha) {
+    rv_lw(6, rv_ref(1));
+    yadi (!rv_calls) { rv_calls = suchi(1024, 4); }
+    rv_calls.sandhaya(sandhi(b));
+    yadi (likha) { chaturam(0x00732023); }
+    anyatha { chaturam(0x00032383); }
+}
+karya rv_assign() {
+    apeksha(2);
+    yadi (graha(38)) { rv_li(7, rv_ref(0)); }
+    anyatha yadi (graha(42)) { rv_deref(0); }
+    anyatha yadi (jati[pada] == 12) { rv_lw(7, rv_ref(0)); }
+    anyatha { rv_li(7, rv_uint()); }
+    apeksha(4);
+    yadi (graha(42)) { rv_deref(1); }
+    anyatha { rv_sw(rv_ref(1)); }
+    apeksha(59);
+}
+# Forward JAL fixups and unsigned bounds branches fit within DTIM.
+karya rv_jal(pos, rd, to) {
+    nirdhara d = to - pos;
+    chatur(b, pos, 0x6f + rd * 128 + d % 2048 * 1048576 +
+        (d % 4096 - d % 2048) * 512 + d - d % 4096);
+}
+karya rv_bltu(pos, to) {
+    nirdhara d = to - pos;
+    yadi (d > 4094) { dosha("bounds check too large at line "); }
+    chatur(b, pos, 0x00836063 + d % 32 * 128 + (d % 2048 - d % 32) * 1048576 +
+        (d - d % 2048) / 16);
+}
+karya rv_guard() {
+    nirdhara skip = sandhi(b);
+    nirdhara i = 0;
+    yavat (i < rv_calls.dairghya) {
+        rv_jal(rv_calls[i], 1, b.dairghya);
+        i = i + 1;
+    }
+    chaturam(0x00337413);  # andi x8,x6,3
+    chaturam(0x00040463);  # beq x8,x0,+8
+    chaturam(0x00100073);  # ebreak
+    nirdhara ok = suchi(rv_count, 4);
+    nirdhara bad = suchi(rv_count, 4);
+    i = 0;
+    yavat (i < rv_order.dairghya) {
+        nirdhara k = rv_order[i];
+        nirdhara stop = rv_addr[k] + rv_size[k];
+        rv_li(8, rv_addr[k]);
+        bad.sandhaya(sandhi(b));
+        i = i + 1;
+        yavat (i < rv_order.dairghya && stop == rv_addr[rv_order[i]]) {
+            stop = stop + rv_size[rv_order[i]];
+            i = i + 1;
+        }
+        rv_li(8, stop);
+        ok.sandhaya(sandhi(b));
+    }
+    chaturam(0x00100073);
+    i = 0;
+    yavat (i < ok.dairghya) {
+        rv_bltu(bad[i], b.dairghya - 4);
+        rv_bltu(ok[i], b.dairghya);
+        i = i + 1;
+    }
+    chaturam(0x00008067);  # jalr x0,0(x1)
+    rv_jal(skip, 0, b.dairghya);
+}

@@ -1,0 +1,112 @@
+# x86-64. RAX holds expression results, RBP addresses the variable slots.
+# RSP holds temporary operands and the remaining count of each active loop.
+
+# Read decimal text as a full-width integer before extracting bytes.
+karya ashta(b, pada) {
+    nirdhara mulya = mahanka(pada);
+    yadi (mulya < 0) { mulya = mulya + mahanka("18446744073709551616"); }
+    nirdhara adhi = mahanka(256);
+    nirdhara i = 0;
+    yavat (i < 8) {
+        b.sandhaya(laghuka(mulya % adhi));
+        mulya = mulya / adhi;
+        i = i + 1;
+    }
+}
+
+karya bhaga(yantra) {
+    nirdhara b = yantra.b;
+    b.sandhaya(0x48, 0x85, 0xc9, 0x0f, 0x84);   # test rcx,rcx / jz division error
+    yantra.doshah.sandhaya(sandhi(b));
+    # Negation also wraps INT64_MIN / -1, which would trap with idiv.
+    b.sandhaya(0x48, 0x83, 0xf9, 0xff);         # cmp rcx,-1
+    b.sandhaya(0x75, 0x05, 0x48, 0xf7, 0xd8);   # jne normal / neg rax
+    b.sandhaya(0xeb, 0x05);                     # jmp done
+    b.sandhaya(0x48, 0x99, 0x48, 0xf7, 0xf9);   # normal: cqo / idiv rcx
+}
+
+karya yantrapada(yantra, pada) {
+    nirdhara b = yantra.b;
+    yadi (pada.jati == "sankhya") {
+        b.sandhaya(0x48, 0xb8);                 # mov rax,imm64
+        ashta(b, pada.mulya);
+        phala;
+    }
+    yadi (pada.jati == "nama") {
+        b.sandhaya(0x48, 0x8b, 0x85);           # mov rax,[rbp+disp32]
+        chatur(b, b.dairghya, -8 * (pada.krama + 1));
+        phala;
+    }
+    yantrapada(yantra, pada.vama);
+    b.sandhaya(0x50);                           # push rax
+    yantrapada(yantra, pada.dakshina);
+    b.sandhaya(0x48, 0x89, 0xc1, 0x58);         # mov rcx,rax / pop rax
+    yadi (pada.jati == "yojaya") { b.sandhaya(0x48, 0x01, 0xc8); }
+    anyatha yadi (pada.jati == "vyavakalaya") { b.sandhaya(0x48, 0x29, 0xc8); }
+    anyatha yadi (pada.jati == "gunaya") { b.sandhaya(0x48, 0x0f, 0xaf, 0xc1); }
+    anyatha { bhaga(yantra); }
+}
+
+karya yantravakyani(yantra, vakyani) {
+    nirdhara b = yantra.b;
+    nirdhara i = 0;
+    yavat (i < vakyani.dairghya) {
+        nirdhara vakyam = vakyani[i];
+        yantrapada(yantra, vakyam.mulya);
+        yadi (vakyam.jati == "sthapaya") {
+            b.sandhaya(0x48, 0x89, 0x85);       # mov [rbp+disp32],rax
+            chatur(b, b.dairghya, -8 * (vakyam.krama + 1));
+        } anyatha yadi (vakyam.jati == "darshaya") {
+            b.sandhaya(0xe8);                   # call print
+            yantra.darshanani.sandhaya(sandhi(b));
+        } anyatha {
+            b.sandhaya(0x48, 0x85, 0xc0, 0x0f, 0x8e);  # test rax,rax / jle end
+            nirdhara samapti = sandhi(b);
+            nirdhara adi = b.dairghya;
+            b.sandhaya(0x50);                   # push counter
+            yantravakyani(yantra, vakyam.antah);
+            b.sandhaya(0x58, 0x48, 0xff, 0xc8, 0x0f, 0x85);  # pop rax / dec rax / jnz
+            bandha(b, sandhi(b), adi);
+            bandha(b, samapti, b.dairghya);
+        }
+        i = i + 1;
+    }
+}
+
+karya yantrakrama(krama) {
+    nirdhara b = [];
+    elf_adi(b);
+    nirdhara yantra = {b: b, doshah: [], darshanani: []};
+    yadi (krama.sankhya > 131072) { kshipa navam truti("native variable storage exceeds 1 MiB"); }
+    yadi (krama.sankhya > 0) {
+        b.sandhaya(0x48, 0x89, 0xe5, 0x48, 0x81, 0xec); # mov rbp,rsp / sub rsp,locals
+        chatur(b, b.dairghya, krama.sankhya * 8);
+    }
+    yantravakyani(yantra, krama.vakyani);
+    samapana(b, 0);
+    nirdhara ahvanani = [];
+    yadi (yantra.darshanani.dairghya > 0) {
+        sanyoga(b, yantra.darshanani);
+        ahvanani.sandhaya(darshana(b));
+    }
+    yadi (yantra.doshah.dairghya > 0) {
+        sanyoga(b, yantra.doshah);
+        nirdhara sandesha = "runtime error: division by zero\n";
+        b.sandhaya(0xbf, 2, 0, 0, 0, 0x48, 0x8d, 0x35); # stderr / lea rsi,[rip+message]
+        nirdhara sthana = sandhi(b);
+        b.sandhaya(0xba, sandesha.dairghya, 0, 0, 0, 0xe8);
+        ahvanani.sandhaya(sandhi(b));
+        samapana(b, 1);
+        bandha(b, sthana, b.dairghya);
+        nirdhara i = 0;
+        yavat (i < sandesha.dairghya) {
+            b.sandhaya(sandesha.sanketa(i));
+            i = i + 1;
+        }
+    }
+    yadi (ahvanani.dairghya > 0) {
+        sanyoga(b, ahvanani);
+        nirgama(b);
+    }
+    phala b;
+}
