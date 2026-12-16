@@ -1,8 +1,22 @@
-# Prain
+# Praini
 
-Praini is a Sanskrit-inspired language. Its native compiler can rebuild itself on x86-64 Linux, generate RV32I programs for simulated GPIO and emit a Pico 2 test function. Prain Studio is the offline browser editor for arithmetic.
+Praini is a Sanskrit-inspired language with a self-hosting compiler for x86-64 Linux. It accepts Roman and Devanagari scripts, emits RISC-V programs for a GPIO simulator and can generate a callable function for the Raspberry Pi Pico 2. Prain Studio runs a smaller arithmetic language in the browser.
 
-**Praini v2** is the current native build. [Run the v2 release](docs/v2.md) or [download the Linux and WSL bundle](output/v2/praini-v2-linux-x86_64.tar.gz). On the same compiler source, the median build time fell from 5.51 to 3.52 ms and measured resident memory fell from 1,504 to 444 KiB. The tested RV32I and Pico 2 images stayed byte-identical.
+[Getting started](docs/start-here.md) · [Language reference](docs/syntax.md) · [Native compiler v2](docs/v2.md) · [Linux and WSL bundle](output/v2/praini-v2-linux-x86_64.tar.gz)
+
+## One program, two scripts
+
+These lines set a simulated output high, wait and set it low again. The full examples include the target and output declarations.
+
+| [Roman example](examples/automation.prain) | [Devanagari example](examples/automation_deva.prain) |
+| --- | --- |
+| `uccha karma 2;` | `उच्च कर्म २।` |
+| `pratiksha karma 10;` | `प्रतीक्षा कर्म १०।` |
+| `nicha karma 2;` | `नीच कर्म २।` |
+
+The [bootstrap tests](tests/native_bootstrap.py) compare the compiled examples byte for byte. They also check that successive generations of the compiler reproduce the same executable.
+
+On the same compiler source, the median build time fell from 5.51 to 3.52 ms across 101 builds per version on an AMD Ryzen 7 7735HS under Ubuntu WSL2. The [measurement notes](docs/v2.md#measured-results) describe the workloads, memory use and output sizes.
 
 ## Write a script and compile it directly
 
