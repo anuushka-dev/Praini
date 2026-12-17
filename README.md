@@ -4,6 +4,18 @@ Praini is a Sanskrit-inspired language with a self-hosting compiler for x86-64 L
 
 [Getting started](docs/start-here.md) · [Language reference](docs/syntax.md) · [Native compiler v2](docs/v2.md) · [Linux and WSL bundle](output/v2/praini-v2-linux-x86_64.tar.gz)
 
+## Run in GitHub Codespaces
+
+[Open Prain Studio in Codespaces](https://codespaces.new/anuushka-dev/Praini). Choose `phase1`, click **Create codespace**, then open **Terminal → New Terminal** and run this from the repository root.
+
+```sh
+bash .devcontainer/run.sh
+```
+
+When the server is ready, open **Ports → 8010 → Open in Browser**. Look for **Three identical generations** in the terminal. Append `/prain-studio.html` to the forwarded URL. In Prain Studio, click **Run preview** to try the calculator. The launcher builds the compiler and runs the GPIO simulations on x86-64 Linux. No board or WSL command is needed.
+
+Press **Ctrl+C** to stop the server. Save your changes and [stop the codespace](https://github.com/codespaces) to end compute usage.
+
 ## One program, two scripts
 
 These lines set a simulated output high, wait and set it low again. The full examples include the target and output declarations.
