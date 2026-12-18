@@ -6,15 +6,17 @@ Praini is a Sanskrit-inspired language with a self-hosting compiler for x86-64 L
 
 ## Run in GitHub Codespaces
 
-[Open Prain Studio in Codespaces](https://codespaces.new/anuushka-dev/Praini). Choose `phase1`, click **Create codespace**, then open **Terminal → New Terminal** and run this from the repository root.
+[Open Prain Studio in Codespaces](https://codespaces.new/anuushka-dev/Praini). Choose `phase1` and select **Automatic demo** under **Dev container configuration**. Click **Create codespace**. Setup starts the project and checks that it responds. Open `.devcontainer/demo/startup.log` to see progress and look for `Ready`. Keep ports private.
+
+For manual startup, use the default configuration and run this in **Terminal → New Terminal** from the repository root.
 
 ```sh
 bash .devcontainer/run.sh
 ```
 
-When the server is ready, open **Ports → 8010 → Open in Browser**. Look for **Three identical generations** in the terminal. Append `/prain-studio.html` to the forwarded URL. In Prain Studio, click **Run preview** to try the calculator. The launcher builds the compiler and runs the GPIO simulations on x86-64 Linux. No board or WSL command is needed.
+When the server is ready, open **Ports → 8010 → Open in Browser**. Look for **Three identical generations** in the startup log or terminal. Append `/prain-studio.html` to the forwarded URL. In Prain Studio, click **Run preview** to try the calculator. The launcher builds the compiler and runs the GPIO simulations on x86-64 Linux. No board or WSL command is needed.
 
-Press **Ctrl+C** to stop the server. Save your changes and [stop the codespace](https://github.com/codespaces) to end compute usage.
+For manual runs, press **Ctrl+C** to stop the server. For either mode, save your changes and [stop the codespace](https://github.com/codespaces) to end compute usage. The automatic demo starts again when you resume the codespace.
 
 ## One program, two scripts
 

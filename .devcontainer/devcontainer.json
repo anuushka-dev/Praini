@@ -1,6 +1,5 @@
 {
   "name": "Prain Studio",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
       "version": "24"
@@ -14,5 +13,8 @@
       "label": "Prain Studio",
       "onAutoForward": "notify"
     }
+  },
+  "build": {
+    "dockerfile": "Dockerfile"
   }
 }
